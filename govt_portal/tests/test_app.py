@@ -281,3 +281,102 @@ def test_application_search_filters_details_and_status_flow(tmp_path):
     assert approved.status_code == 200
     assert b"Approved" in approved.data
     assert b"Approved after review." in approved.data
+
+
+def test_grievance_submission_search_filters_and_detail(tmp_path):
+    app = create_app(tmp_path)
+    app.config.update(TESTING=True)
+    client = app.test_client()
+    portal = app.extensions["govt_portal"]
+
+    form_page = client.get("/grievances/new")
+    assert form_page.status_code == 200
+    assert b"Submit a grievance" in form_page.data
+
+    submitted = client.post(
+        "/grievances/new",
+        data={
+            "citizen_id": "CIT00000001",
+            "department": "Water Supply",
+            "category": "Water outage",
+            "description": "Emergency: no water in the neighbourhood.",
+        },
+        follow_redirects=True,
+    )
+    assert submitted.status_code == 200
+    assert b"Priority: Critical" in submitted.data
+    grievance = portal["repositories"].grievances.list()[-1]
+    assert grievance.reference.encode() in submitted.data
+    assert grievance.priority == "Critical"
+
+    listing = client.get("/grievances")
+    assert listing.status_code == 200
+    assert grievance.reference.encode() in listing.data
+
+    filtered = client.get(
+        f"/grievances?department=Water%20Supply&status=Open&priority=Critical"
+    )
+    assert filtered.status_code == 200
+    assert grievance.reference.encode() in filtered.data
+
+    searched = client.get(f"/grievances?reference={grievance.reference}")
+    assert searched.status_code == 200
+    assert grievance.reference.encode() in searched.data
+    assert b"Found:" in searched.data
+
+    invalid_search = client.get("/grievances?reference=not-a-reference")
+    assert invalid_search.status_code == 200
+    assert b"GRV-YYYY-NNNNNN" in invalid_search.data
+
+    detail = client.get(f"/grievances/{grievance.reference}")
+    assert detail.status_code == 200
+    assert b"Water outage" in detail.data
+    assert b"Emergency: no water" in detail.data
+
+
+def test_grievance_queue_processing_resolution_and_close(tmp_path):
+    app = create_app(tmp_path)
+    app.config.update(TESTING=True)
+    client = app.test_client()
+    portal = app.extensions["govt_portal"]
+    manager = portal["grievance_manager"]
+    repositories = portal["repositories"]
+
+    created = manager.submit(
+        "CIT00000001",
+        "Health",
+        "Clinic access",
+        "A clinic appointment is delayed.",
+        priority="Critical",
+    )
+
+    queue_page = client.get("/grievances/queue")
+    assert queue_page.status_code == 200
+    assert b"Queue in processing order" in queue_page.data
+    assert created.reference.encode() in queue_page.data
+    expected_next = manager.peek_queue(1)[0]
+
+    processed = client.post(
+        "/grievances/queue/process-next",
+        follow_redirects=True,
+    )
+    assert processed.status_code == 200
+    assert repositories.grievances.get(expected_next.reference).status == "In Progress"
+
+    resolved = client.post(
+        f"/grievances/{expected_next.reference}/resolve",
+        data={"note": "The department restored the service."},
+        follow_redirects=True,
+    )
+    assert resolved.status_code == 200
+    updated = repositories.grievances.get(expected_next.reference)
+    assert updated.status == "Resolved"
+    assert updated.resolution_note == "The department restored the service."
+    assert b"Close" in resolved.data
+
+    closed = client.post(
+        f"/grievances/{expected_next.reference}/close",
+        follow_redirects=True,
+    )
+    assert closed.status_code == 200
+    assert repositories.grievances.get(expected_next.reference).status == "Closed"

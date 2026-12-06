@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Submit grievance | Government Services Portal{% endblock %}
+{% block content %}
+<h1 class="h2 mb-3">Submit a grievance</h1>
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+<form method="post" class="card">
+    <div class="card-body">
+        <div class="mb-3">
+            <label class="form-label" for="citizen_id">Citizen</label>
+            <select class="form-select" id="citizen_id" name="citizen_id" required>
+                <option value="">Select citizen</option>
+                {% for citizen in citizens %}
+                    <option value="{{ citizen.citizen_id }}" {% if values.citizen_id == citizen.citizen_id %}selected{% endif %}>{{ citizen.name }} ({{ citizen.citizen_id }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="department">Department</label>
+            <select class="form-select" id="department" name="department" required>
+                <option value="">Select department</option>
+                {% for department in departments %}
+                    <option value="{{ department }}" {% if values.department == department %}selected{% endif %}>{{ department }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="category">Category</label>
+            <input class="form-control" id="category" name="category" value="{{ values.category }}" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="description">Description</label>
+            <textarea class="form-control" id="description" name="description" rows="4" required>{{ values.description }}</textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="priority">Priority (optional)</label>
+            <select class="form-select" id="priority" name="priority">
+                <option value="">Suggest from description</option>
+                {% for priority in priorities %}
+                    <option value="{{ priority }}" {% if values.priority == priority %}selected{% endif %}>{{ priority }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button class="btn btn-primary" type="submit">Submit grievance</button>
+    </div>
+</form>
+{% endblock %}

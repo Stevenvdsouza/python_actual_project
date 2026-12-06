@@ -38,6 +38,7 @@ from .validators import (
     validate_name,
     validate_phone,
     validate_application_ref,
+    validate_grievance_ref,
 )
 
 
@@ -562,6 +563,173 @@ def create_app(data_dir: str | Path | None = None) -> Flask:
         except (InvalidStatusTransitionError, ValidationError, RecordNotFoundError) as error:
             flash(str(error), "danger")
         return redirect(url_for("application_detail", reference=reference))
+
+    @app.route("/grievances/new", methods=["GET", "POST"])
+    def grievance_submit():
+        with repositories.lock:
+            citizens = repositories.citizens.list()
+        values = {
+            "citizen_id": request.values.get("citizen_id", "").strip(),
+            "department": request.values.get("department", "").strip(),
+            "category": request.values.get("category", "").strip(),
+            "description": request.values.get("description", "").strip(),
+            "priority": request.values.get("priority", "").strip(),
+        }
+        error = ""
+        if request.method == "POST":
+            if not all(
+                values[field] for field in ("citizen_id", "department", "category", "description")
+            ):
+                error = "Complete all required fields before submitting."
+            else:
+                try:
+                    with repositories.lock:
+                        grievance = grievance_manager.submit(
+                            citizen_id=values["citizen_id"],
+                            department=values["department"],
+                            category=values["category"],
+                            description=values["description"],
+                            priority=values["priority"] or None,
+                        )
+                    flash(
+                        f"Grievance submitted. Reference: {grievance.reference}. "
+                        f"Priority: {grievance.priority}.",
+                        "success",
+                    )
+                    return redirect(
+                        url_for(
+                            "grievance_detail",
+                            reference=grievance.reference,
+                        )
+                    )
+                except GovPortalError as exception:
+                    error = str(exception)
+        return render_template(
+            "grievances/form.html",
+            citizens=citizens,
+            departments=sorted(grievance_manager.valid_departments),
+            priorities=grievance_manager.PRIORITY_LEVELS,
+            values=values,
+            error=error,
+        )
+
+    @app.get("/grievances")
+    def grievances_list():
+        department_filter = request.args.get("department", "").strip()
+        status_filter = request.args.get("status", "").strip()
+        priority_filter = request.args.get("priority", "").strip()
+        reference_query = request.args.get("reference", "").strip()
+        reference_error = ""
+        reference_match = None
+
+        if reference_query:
+            if not validate_grievance_ref(reference_query):
+                reference_error = "Grievance reference must match GRV-YYYY-NNNNNN."
+            else:
+                with repositories.lock:
+                    try:
+                        reference_match = repositories.grievances.get(reference_query)
+                    except RecordNotFoundError:
+                        reference_error = f"No grievance was found for {reference_query}."
+
+        with repositories.lock:
+            grievances = repositories.grievances.list()
+            if department_filter:
+                grievances = [
+                    item
+                    for item in grievances
+                    if item.department == department_filter
+                ]
+            if status_filter:
+                grievances = [
+                    item for item in grievances if item.status == status_filter
+                ]
+            if priority_filter:
+                grievances = [
+                    item for item in grievances if item.priority == priority_filter
+                ]
+            if reference_match:
+                grievances = [
+                    item
+                    for item in grievances
+                    if item.reference == reference_match.reference
+                ]
+        return render_template(
+            "grievances/list.html",
+            grievances=grievances,
+            departments=sorted(grievance_manager.valid_departments),
+            statuses=("Open", "In Progress", "Resolved", "Closed"),
+            priorities=grievance_manager.PRIORITY_LEVELS,
+            department_filter=department_filter,
+            status_filter=status_filter,
+            priority_filter=priority_filter,
+            reference_query=reference_query,
+            reference_error=reference_error,
+            reference_match=reference_match,
+        )
+
+    @app.get("/grievances/queue")
+    def grievance_queue():
+        with repositories.lock:
+            queue_size = sum(grievance_manager.queue_counts().values())
+            queued_grievances = grievance_manager.peek_queue(queue_size)
+            counts = grievance_manager.queue_counts()
+            actionable_grievances = [
+                grievance
+                for grievance in grievance_manager.index.values()
+                if grievance.status in {"In Progress", "Resolved"}
+            ]
+        return render_template(
+            "grievances/queue.html",
+            queued_grievances=queued_grievances,
+            counts=counts,
+            actionable_grievances=actionable_grievances,
+        )
+
+    @app.post("/grievances/queue/process-next")
+    def grievance_process_next():
+        with repositories.lock:
+            grievance = grievance_manager.next_grievance()
+        if grievance is None:
+            flash("There are no open grievances in the queue.", "info")
+        else:
+            flash(
+                f"Grievance {grievance.reference} is now In Progress.",
+                "success",
+            )
+        return redirect(url_for("grievance_queue"))
+
+    @app.post("/grievances/<reference>/resolve")
+    def grievance_resolve(reference: str):
+        note = request.form.get("note", "").strip()
+        if not note:
+            flash("Enter a resolution note.", "danger")
+            return redirect(url_for("grievance_queue"))
+        with repositories.lock:
+            grievance_manager.resolve(reference, note)
+        flash(f"Grievance {reference} resolved.", "success")
+        return redirect(url_for("grievance_queue"))
+
+    @app.post("/grievances/<reference>/close")
+    def grievance_close(reference: str):
+        with repositories.lock:
+            grievance_manager.close(reference)
+        flash(f"Grievance {reference} closed.", "success")
+        return redirect(url_for("grievance_queue"))
+
+    @app.get("/grievances/<reference>")
+    def grievance_detail(reference: str):
+        if not validate_grievance_ref(reference):
+            flash("Grievance reference must match GRV-YYYY-NNNNNN.", "danger")
+            return redirect(url_for("grievances_list"))
+        with repositories.lock:
+            grievance = repositories.grievances.get(reference)
+            citizen = repositories.citizens.get(grievance.citizen_id)
+        return render_template(
+            "grievances/detail.html",
+            grievance=grievance,
+            citizen=citizen,
+        )
 
     return app
 

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ grievance.reference }} | Government Services Portal{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2 mb-0">Grievance {{ grievance.reference }}</h1>
+    <a class="btn btn-outline-secondary" href="{{ url_for('grievances_list') }}">Back to grievances</a>
+</div>
+<table class="table table-bordered">
+    <tbody>
+        <tr><th scope="row">Citizen</th><td>{{ citizen.name }} ({{ grievance.citizen_id }})</td></tr>
+        <tr><th scope="row">Department</th><td>{{ grievance.department }}</td></tr>
+        <tr><th scope="row">Category</th><td>{{ grievance.category }}</td></tr>
+        <tr><th scope="row">Description</th><td>{{ grievance.description }}</td></tr>
+        <tr><th scope="row">Priority</th><td>{{ grievance.priority }}</td></tr>
+        <tr><th scope="row">Status</th><td>{{ grievance.status }}</td></tr>
+        <tr><th scope="row">Created</th><td>{{ grievance.created_at }}</td></tr>
+        <tr><th scope="row">Resolved</th><td>{{ grievance.resolved_at or 'Not resolved' }}</td></tr>
+        <tr><th scope="row">Resolution note</th><td>{{ grievance.resolution_note or 'None' }}</td></tr>
+    </tbody>
+</table>
+<a class="btn btn-primary" href="{{ url_for('grievance_queue') }}">Open grievance queue</a>
+{% endblock %}

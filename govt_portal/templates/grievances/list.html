@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Grievances | Government Services Portal{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2 mb-0">Grievances</h1>
+    <a class="btn btn-primary" href="{{ url_for('grievance_submit') }}">Submit grievance</a>
+</div>
+<form method="get" class="card mb-3">
+    <div class="card-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label" for="department">Department</label>
+                <select class="form-select" id="department" name="department">
+                    <option value="">All departments</option>
+                    {% for department in departments %}<option value="{{ department }}" {% if department_filter == department %}selected{% endif %}>{{ department }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="status">Status</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="">All statuses</option>
+                    {% for status in statuses %}<option value="{{ status }}" {% if status_filter == status %}selected{% endif %}>{{ status }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="priority">Priority</label>
+                <select class="form-select" id="priority" name="priority">
+                    <option value="">All priorities</option>
+                    {% for priority in priorities %}<option value="{{ priority }}" {% if priority_filter == priority %}selected{% endif %}>{{ priority }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="reference">Grievance reference</label>
+                <input class="form-control {% if reference_error %}is-invalid{% endif %}" id="reference" name="reference" value="{{ reference_query }}" placeholder="GRV-YYYY-NNNNNN">
+                {% if reference_error %}<div class="invalid-feedback">{{ reference_error }}</div>{% endif %}
+            </div>
+            <div class="col-md-2 d-grid"><button class="btn btn-outline-primary" type="submit">Filter / search</button></div>
+        </div>
+        {% if reference_match %}<p class="mt-3 mb-0">Found: <a href="{{ url_for('grievance_detail', reference=reference_match.reference) }}">{{ reference_match.reference }} — {{ reference_match.status }}</a></p>{% endif %}
+    </div>
+</form>
+<div class="table-responsive">
+    <table class="table table-striped table-bordered align-middle">
+        <thead><tr><th>Reference</th><th>Citizen</th><th>Department</th><th>Category</th><th>Priority</th><th>Status</th><th>Created</th></tr></thead>
+        <tbody>
+            {% for grievance in grievances %}
+                <tr>
+                    <td><a href="{{ url_for('grievance_detail', reference=grievance.reference) }}">{{ grievance.reference }}</a></td>
+                    <td>{{ grievance.citizen_id }}</td>
+                    <td>{{ grievance.department }}</td>
+                    <td>{{ grievance.category }}</td>
+                    <td>{{ grievance.priority }}</td>
+                    <td>{{ grievance.status }}</td>
+                    <td>{{ grievance.created_at }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="text-center">No grievances match these filters.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
