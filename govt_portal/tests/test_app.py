@@ -380,3 +380,109 @@ def test_grievance_queue_processing_resolution_and_close(tmp_path):
     )
     assert closed.status_code == 200
     assert repositories.grievances.get(expected_next.reference).status == "Closed"
+
+
+def test_analytics_page_displays_each_metric_as_tables(tmp_path):
+    app = create_app(tmp_path)
+    app.config.update(TESTING=True)
+
+    response = app.test_client().get("/analytics")
+
+    assert response.status_code == 200
+    for heading in (
+        "Applications per scheme",
+        "Approval rate per scheme",
+        "Application status counts",
+        "Applications by month",
+        "Applicant age stats",
+        "Income bands",
+        "Grievances by category",
+        "Grievances by department",
+        "Resolution time stats",
+        "Resolution rate per department",
+        "Pending backlog by priority",
+    ):
+        assert heading.encode() in response.data
+    assert b"No data available" not in response.data
+
+
+def test_analytics_page_shows_empty_results(tmp_path):
+    app = create_app(tmp_path / "seeded")
+    app.config.update(TESTING=True, DATA_DIR=tmp_path / "empty")
+
+    response = app.test_client().get("/analytics")
+
+    assert response.status_code == 200
+    assert response.data.count(b"No data available") >= 11
+
+
+def test_reports_page_filters_and_downloads_all_formats(tmp_path):
+    app = create_app(tmp_path)
+    app.config.update(
+        TESTING=True,
+        REPORTS_DIR=tmp_path / "reports_output",
+    )
+    client = app.test_client()
+
+    response = client.get("/reports?citizen_id=CIT00000001")
+    assert response.status_code == 200
+    assert b"Citizen application report" in response.data
+    assert b"Department-wise grievance summary" in response.data
+    assert b"CIT00000001" in response.data
+
+    report_files = (
+        ("citizen-applications", "csv"),
+        ("citizen-applications", "json"),
+        ("citizen-applications", "txt"),
+        ("department-grievances", "csv"),
+        ("department-grievances", "json"),
+        ("department-grievances", "txt"),
+    )
+    for report_name, file_format in report_files:
+        downloaded = client.get(
+            f"/reports/download/{report_name}/{file_format}"
+        )
+        assert downloaded.status_code == 200
+        assert downloaded.data
+    assert len(list((tmp_path / "reports_output").iterdir())) == 6
+
+    assert client.get("/reports/download/unknown/csv").status_code == 404
+
+
+def test_scraper_page_displays_source_message_schemes_and_announcements(
+    tmp_path, monkeypatch
+):
+    app = create_app(tmp_path)
+    app.config.update(TESTING=True)
+    calls = []
+
+    def fake_scrape(url=None):
+        calls.append(url)
+        return {
+            "schemes": [
+                {
+                    "name": "Local Health Scheme",
+                    "description": "Health support.",
+                    "benefits": "Clinic services.",
+                    "eligibility": ["Residents aged 18 or older."],
+                }
+            ],
+            "announcements": [{"date": "2026-12-01", "text": "Public notice."}],
+            "source": "local sample",
+            "message": "Using the bundled local government information sample.",
+        }
+
+    monkeypatch.setattr("govt_portal.app.scrape_website", fake_scrape)
+    client = app.test_client()
+
+    response = client.get("/scraper")
+    assert response.status_code == 200
+    assert calls == [None]
+    assert b"Local Health Scheme" in response.data
+    assert b"Residents aged 18 or older." in response.data
+    assert b"2026-12-01" in response.data
+    assert b"Using the bundled local government information sample." in response.data
+
+    fetched = client.post("/scraper", data={"url": "https://example.gov.in/schemes"})
+    assert fetched.status_code == 200
+    assert calls[-1] == "https://example.gov.in/schemes"

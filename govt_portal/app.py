@@ -8,6 +8,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+import pandas as pd
 from flask import (
     Flask,
     abort,
@@ -15,10 +16,12 @@ from flask import (
     redirect,
     render_template,
     request,
+    send_from_directory,
     url_for,
 )
 
 from .applications import ApplicationService
+from . import analytics as portal_analytics
 from .eligibility import check_eligibility
 from .exceptions import (
     DuplicateRecordError,
@@ -31,6 +34,8 @@ from .exceptions import (
 )
 from .grievances import GrievanceManager
 from .models import Citizen, Scheme
+from .reports import citizen_application_report, department_grievance_summary
+from .scraper import scrape_website
 from .storage import TextLog, create_repositories, seed_sample_data
 from .validators import (
     validate_citizen_id,
@@ -178,6 +183,7 @@ def create_app(data_dir: str | Path | None = None) -> Flask:
     app = Flask(__name__, template_folder="templates", static_folder="static")
     app.secret_key = os.environ.get("GOV_PORTAL_SECRET_KEY") or os.urandom(32)
     app.config["DATA_DIR"] = directory
+    app.config["REPORTS_DIR"] = package_dir / "reports_output"
 
     repositories = create_repositories(directory)
     log = TextLog(directory / "activity_log.txt")
@@ -730,6 +736,134 @@ def create_app(data_dir: str | Path | None = None) -> Flask:
             grievance=grievance,
             citizen=citizen,
         )
+
+    @app.get("/analytics")
+    def analytics_dashboard():
+        data_dir = app.config["DATA_DIR"]
+        report_sections = []
+
+        def table_data(frame):
+            display_frame = frame.reset_index() if frame.index.name else frame
+            return {
+                "columns": [str(column) for column in display_frame.columns],
+                "rows": display_frame.fillna("").to_dict(orient="records"),
+                "empty": display_frame.empty,
+            }
+
+        with repositories.lock:
+            dataframes = [
+                ("Applications per scheme", portal_analytics.applications_per_scheme(data_dir)),
+                ("Approval rate per scheme", portal_analytics.approval_rate_per_scheme(data_dir)),
+                ("Application status counts", portal_analytics.status_counts(data_dir)),
+                ("Applications by month", portal_analytics.applications_by_month(data_dir)),
+                ("Income bands", portal_analytics.income_band_distribution(data_dir)),
+                ("Grievances by category", portal_analytics.grievances_by_category(data_dir)),
+                ("Grievances by department", portal_analytics.grievances_by_department(data_dir)),
+                ("Resolution rate per department", portal_analytics.resolution_rate_per_department(data_dir)),
+                ("Pending backlog by priority", portal_analytics.pending_backlog_by_priority(data_dir)),
+            ]
+            for heading, frame in dataframes:
+                report_sections.append(
+                    {"heading": heading, "tables": [table_data(frame)]}
+                )
+
+            age_stats = portal_analytics.applicant_age_stats(data_dir)
+            age_frame = (
+                pd.DataFrame(
+                    [
+                        {"statistic": "Count", "value": age_stats["count"]},
+                        {"statistic": "Mean", "value": age_stats["mean"]},
+                        {"statistic": "Standard deviation", "value": age_stats["std"]},
+                        *[
+                            {"statistic": f"{percentile}th percentile", "value": value}
+                            for percentile, value in age_stats["percentiles"].items()
+                        ],
+                    ]
+                )
+                if age_stats["count"]
+                else pd.DataFrame(columns=["statistic", "value"])
+            )
+            report_sections.insert(
+                4,
+                {"heading": "Applicant age stats", "tables": [table_data(age_frame)]},
+            )
+
+            resolution_stats = portal_analytics.resolution_time_stats(data_dir)
+            overall = resolution_stats["overall"]
+            overall_rows = (
+                [
+                    {"statistic": "Count", "value": overall["count"]},
+                    {"statistic": "Mean days", "value": overall["mean"]},
+                    {"statistic": "Median days", "value": overall["median"]},
+                    {"statistic": "90th percentile days", "value": overall["p90"]},
+                    {"statistic": "Maximum days", "value": overall["max"]},
+                ]
+                if overall["count"]
+                else []
+            )
+            report_sections.insert(
+                8,
+                {
+                    "heading": "Resolution time stats",
+                    "tables": [
+                        table_data(pd.DataFrame(overall_rows, columns=["statistic", "value"])),
+                        table_data(resolution_stats["by_department"]),
+                    ],
+                    "table_headings": ["Overall", "By department"],
+                },
+            )
+
+        return render_template("analytics.html", sections=report_sections)
+
+    @app.get("/reports")
+    def reports_page():
+        citizen_id = request.args.get("citizen_id", "").strip()
+        with repositories.lock:
+            citizen_report = citizen_application_report(
+                citizen_id or None,
+                data_dir=app.config["DATA_DIR"],
+                reports_dir=app.config["REPORTS_DIR"],
+            )
+            grievance_report = department_grievance_summary(
+                data_dir=app.config["DATA_DIR"],
+                reports_dir=app.config["REPORTS_DIR"],
+            )
+
+        def report_table(frame):
+            return {
+                "columns": [str(column) for column in frame.columns],
+                "rows": frame.fillna("").to_dict(orient="records"),
+                "empty": frame.empty,
+            }
+
+        return render_template(
+            "reports.html",
+            citizen_id=citizen_id,
+            citizen_report=report_table(citizen_report),
+            grievance_report=report_table(grievance_report),
+        )
+
+    @app.get("/reports/download/<report_name>/<file_format>")
+    def download_report(report_name: str, file_format: str):
+        stems = {
+            "citizen-applications": "citizen_application_report",
+            "department-grievances": "department_grievance_summary",
+        }
+        if report_name not in stems or file_format not in {"csv", "json", "txt"}:
+            abort(404)
+        filename = f"{stems[report_name]}.{file_format}"
+        return send_from_directory(
+            app.config["REPORTS_DIR"],
+            filename,
+            as_attachment=True,
+        )
+
+    @app.route("/scraper", methods=["GET", "POST"])
+    def scraper_page():
+        url = request.values.get("url", "").strip()
+        with repositories.lock:
+            result = scrape_website(url or None)
+        return render_template("scraper.html", url=url, result=result)
 
     return app
 

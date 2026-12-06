@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Analytics | Government Services Portal{% endblock %}
+{% block content %}
+<h1 class="h2 mb-3">Analytics</h1>
+{% for section in sections %}
+    <section class="mb-4">
+        <h2 class="h5">{{ section.heading }}</h2>
+        {% for table in section.tables %}
+            {% if section.table_headings is defined %}<h3 class="h6">{{ section.table_headings[loop.index0] }}</h3>{% endif %}
+            {% if table.empty %}
+                <p>No data available</p>
+            {% else %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered table-sm">
+                        <thead><tr>{% for column in table.columns %}<th scope="col">{{ column }}</th>{% endfor %}</tr></thead>
+                        <tbody>
+                            {% for row in table.rows %}
+                                <tr>{% for column in table.columns %}<td>{{ row[column] }}</td>{% endfor %}</tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </section>
+{% endfor %}
+{% endblock %}
