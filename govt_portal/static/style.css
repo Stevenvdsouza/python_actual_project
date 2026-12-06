@@ -1,0 +1,43 @@
+body {
+    background: #f5f7fa;
+    color: #202a35;
+}
+
+.navbar-brand {
+    font-weight: 700;
+}
+
+.page-header {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+
+.stat-card {
+    height: 100%;
+}
+
+.stat-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.table thead th {
+    white-space: nowrap;
+}
+
+.required::after {
+    color: #b02a37;
+    content: " *";
+}
+
+.form-section {
+    background: #fff;
+    border: 1px solid #e1e6eb;
+    border-radius: .5rem;
+    margin-bottom: 1rem;
+    padding: 1.25rem;
+}

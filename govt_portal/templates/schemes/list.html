@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Schemes | Government Services Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1 class="h2 mb-1">Government schemes</h1><p class="text-secondary mb-0">Browse scheme information and eligibility criteria</p></div>
+    <a class="btn btn-primary" href="{{ url_for('scheme_add') }}">Add scheme</a>
+</div>
+<div class="card shadow-sm"><div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light"><tr><th>Scheme</th><th>Department</th><th>Deadline</th><th>Active</th><th></th></tr></thead>
+        <tbody>
+            {% for scheme in schemes %}
+                <tr><td><a href="{{ url_for('scheme_detail', scheme_id=scheme.scheme_id) }}">{{ scheme.name }}</a><div class="small text-secondary">{{ scheme.scheme_id }}</div></td><td>{{ scheme.department }}</td><td>{{ scheme.deadline }}</td><td><span class="badge text-bg-{{ 'success' if scheme.active else 'secondary' }}">{{ 'Active' if scheme.active else 'Inactive' }}</span></td><td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('scheme_edit', scheme_id=scheme.scheme_id) }}">Edit</a></td></tr>
+            {% else %}
+                <tr><td colspan="5" class="text-center text-secondary py-4">No schemes found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div></div>
+{% endblock %}

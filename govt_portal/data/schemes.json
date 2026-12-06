@@ -1,0 +1,113 @@
+[
+  {
+    "scheme_id": "SCH001",
+    "name": "Health Access Grant",
+    "department": "Health",
+    "description": "Sample public support scheme for health.",
+    "benefits": "Medical expense assistance",
+    "deadline": "2027-01-21",
+    "active": true,
+    "criteria": {
+      "min_age": 18,
+      "max_income": 800000
+    }
+  },
+  {
+    "scheme_id": "SCH002",
+    "name": "School Support Award",
+    "department": "Education",
+    "description": "Sample public support scheme for education.",
+    "benefits": "Education cost support",
+    "deadline": "2027-02-05",
+    "active": true,
+    "criteria": {
+      "max_age": 35,
+      "max_income": 600000
+    }
+  },
+  {
+    "scheme_id": "SCH003",
+    "name": "Rural Water Connection",
+    "department": "Water Supply",
+    "description": "Sample public support scheme for water supply.",
+    "benefits": "Subsidized household connection",
+    "deadline": "2027-02-20",
+    "active": true,
+    "criteria": {
+      "states": [
+        "Maharashtra",
+        "Karnataka",
+        "Assam"
+      ]
+    }
+  },
+  {
+    "scheme_id": "SCH004",
+    "name": "Household Power Relief",
+    "department": "Electricity",
+    "description": "Sample public support scheme for electricity.",
+    "benefits": "Electricity bill subsidy",
+    "deadline": "2027-03-07",
+    "active": true,
+    "criteria": {
+      "max_income": 450000
+    }
+  },
+  {
+    "scheme_id": "SCH005",
+    "name": "Student Travel Pass",
+    "department": "Transport",
+    "description": "Sample public support scheme for transport.",
+    "benefits": "Reduced public transport fares",
+    "deadline": "2027-03-22",
+    "active": true,
+    "criteria": {
+      "max_age": 30,
+      "occupations": [
+        "Student"
+      ]
+    }
+  },
+  {
+    "scheme_id": "SCH006",
+    "name": "Senior Mobility Aid",
+    "department": "Social Welfare",
+    "description": "Sample public support scheme for social welfare.",
+    "benefits": "Mobility and care assistance",
+    "deadline": "2027-04-06",
+    "active": true,
+    "criteria": {
+      "min_age": 60
+    }
+  },
+  {
+    "scheme_id": "SCH007",
+    "name": "Women Enterprise Fund",
+    "department": "Social Welfare",
+    "description": "Sample public support scheme for social welfare.",
+    "benefits": "Small business start-up grant",
+    "deadline": "2027-04-21",
+    "active": true,
+    "criteria": {
+      "genders": [
+        "Female"
+      ],
+      "min_age": 21
+    }
+  },
+  {
+    "scheme_id": "SCH008",
+    "name": "Scheduled Community Scholarship",
+    "department": "Education",
+    "description": "Sample public support scheme for education.",
+    "benefits": "Scholarship for eligible students",
+    "deadline": "2027-05-06",
+    "active": true,
+    "criteria": {
+      "categories": [
+        "SC",
+        "ST"
+      ]
+    }
+  }
+]

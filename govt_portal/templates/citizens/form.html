@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | Government Services Portal{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1 class="h2 mb-0">{{ title }}</h1></div><a class="btn btn-outline-secondary" href="{{ url_for('citizens_list') }}">Back to citizens</a></div>
+<form method="post" class="card shadow-sm"><div class="card-body">
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label required" for="citizen_id">Citizen ID</label>
+            <input class="form-control {% if errors.get('citizen_id') %}is-invalid{% endif %}" id="citizen_id" name="citizen_id" value="{{ values.get('citizen_id', '') }}" {% if is_edit %}readonly{% else %}required{% endif %}>
+            {% if errors.get('citizen_id') %}<div class="invalid-feedback">{{ errors.citizen_id }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label required" for="name">Full name</label>
+            <input class="form-control {% if errors.get('name') %}is-invalid{% endif %}" id="name" name="name" value="{{ values.get('name', '') }}" required>
+            {% if errors.get('name') %}<div class="invalid-feedback">{{ errors.name }}</div>{% endif %}
+        </div>
+        <div class="col-md-4">
+            <label class="form-label required" for="age">Age</label>
+            <input type="number" min="0" max="120" class="form-control {% if errors.get('age') %}is-invalid{% endif %}" id="age" name="age" value="{{ values.get('age', '') }}" required>
+            {% if errors.get('age') %}<div class="invalid-feedback">{{ errors.age }}</div>{% endif %}
+        </div>
+        <div class="col-md-4">
+            <label class="form-label required" for="gender">Gender</label>
+            <select class="form-select {% if errors.get('gender') %}is-invalid{% endif %}" id="gender" name="gender" required>
+                <option value="">Select</option>{% for gender in genders %}<option value="{{ gender }}" {% if values.get('gender') == gender %}selected{% endif %}>{{ gender }}</option>{% endfor %}
+            </select>{% if errors.get('gender') %}<div class="invalid-feedback">{{ errors.gender }}</div>{% endif %}
+        </div>
+        <div class="col-md-4">
+            <label class="form-label required" for="annual_income">Annual income (INR)</label>
+            <input type="number" min="0" step="0.01" class="form-control {% if errors.get('annual_income') %}is-invalid{% endif %}" id="annual_income" name="annual_income" value="{{ values.get('annual_income', '') }}" required>
+            {% if errors.get('annual_income') %}<div class="invalid-feedback">{{ errors.annual_income }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label required" for="state">State</label>
+            <input class="form-control {% if errors.get('state') %}is-invalid{% endif %}" id="state" name="state" value="{{ values.get('state', '') }}" required>
+            {% if errors.get('state') %}<div class="invalid-feedback">{{ errors.state }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label required" for="category">Category</label>
+            <select class="form-select {% if errors.get('category') %}is-invalid{% endif %}" id="category" name="category" required>
+                <option value="">Select</option>{% for category in categories %}<option value="{{ category }}" {% if values.get('category') == category %}selected{% endif %}>{{ category }}</option>{% endfor %}
+            </select>{% if errors.get('category') %}<div class="invalid-feedback">{{ errors.category }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label required" for="occupation">Occupation</label>
+            <input class="form-control {% if errors.get('occupation') %}is-invalid{% endif %}" id="occupation" name="occupation" value="{{ values.get('occupation', '') }}" required>
+            {% if errors.get('occupation') %}<div class="invalid-feedback">{{ errors.occupation }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label required" for="phone">Indian mobile number</label>
+            <input class="form-control {% if errors.get('phone') %}is-invalid{% endif %}" id="phone" name="phone" inputmode="numeric" value="{{ values.get('phone', '') }}" required>
+            {% if errors.get('phone') %}<div class="invalid-feedback">{{ errors.phone }}</div>{% endif %}
+        </div>
+        <div class="col-12">
+            <label class="form-label required" for="email">Email</label>
+            <input type="email" class="form-control {% if errors.get('email') %}is-invalid{% endif %}" id="email" name="email" value="{{ values.get('email', '') }}" required>
+            {% if errors.get('email') %}<div class="invalid-feedback">{{ errors.email }}</div>{% endif %}
+        </div>
+    </div>
+    <div class="mt-4"><button class="btn btn-primary" type="submit">Save citizen</button></div>
+</div></form>
+{% endblock %}

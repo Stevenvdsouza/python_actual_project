@@ -1,0 +1,26 @@
+citizen_id,name,age,gender,annual_income,state,category,occupation,phone,email,registered_on
+CIT00000001,Aarav Sharma,24,Male,250000,Delhi,General,Student,7000000001,citizen01@example.in,2026-01-14
+CIT00000002,Aditi Iyer,21,Female,320000,Tamil Nadu,OBC,Student,8000000002,citizen02@example.in,2026-10-11
+CIT00000003,Rohan Mehta,28,Male,420000,Maharashtra,SC,Student,9000000003,citizen03@example.in,2026-11-25
+CIT00000004,Priya Nair,19,Female,180000,Kerala,ST,Student,6000000004,citizen04@example.in,2026-07-20
+CIT00000005,Imran Khan,25,Male,280000,Karnataka,OBC,Student,7000000005,citizen05@example.in,2026-08-04
+CIT00000006,Kavya Reddy,22,Female,400000,Telangana,SC,Student,8000000006,citizen06@example.in,2026-08-15
+CIT00000007,Arjun Singh,34,Male,550000,Punjab,General,Farmer,9000000007,citizen07@example.in,2026-09-27
+CIT00000008,Meera Joshi,41,Female,310000,Maharashtra,OBC,Teacher,6000000008,citizen08@example.in,2026-10-16
+CIT00000009,Suresh Patil,63,Male,220000,Maharashtra,SC,Farmer,7000000009,citizen09@example.in,2025-12-26
+CIT00000010,Lakshmi Devi,68,Female,190000,Karnataka,ST,Homemaker,8000000010,citizen10@example.in,2026-03-03
+CIT00000011,Abdul Rahman,72,Male,280000,Kerala,OBC,Retired,9000000011,citizen11@example.in,2026-10-24
+CIT00000012,Sunita Verma,61,Female,350000,Uttar Pradesh,General,Farmer,6000000012,citizen12@example.in,2026-02-08
+CIT00000013,Karthik Rao,66,Male,480000,Telangana,SC,Retired,7000000013,citizen13@example.in,2026-05-05
+CIT00000014,Pooja Das,59,Female,210000,Assam,ST,Weaver,8000000014,citizen14@example.in,2026-11-21
+CIT00000015,Vijay Kumar,75,Male,175000,Bihar,OBC,Retired,9000000015,citizen15@example.in,2026-11-22
+CIT00000016,Nisha Gupta,44,Female,720000,Delhi,General,Self-employed,6000000016,citizen16@example.in,2026-10-21
+CIT00000017,Deepak Yadav,37,Male,850000,Uttar Pradesh,OBC,Driver,7000000017,citizen17@example.in,2026-08-18
+CIT00000018,Farah Ali,32,Female,510000,West Bengal,General,Nurse,8000000018,citizen18@example.in,2026-08-10
+CIT00000019,Manish Choudhary,29,Male,390000,Rajasthan,SC,Farmer,9000000019,citizen19@example.in,2026-03-24
+CIT00000020,Ananya Bose,27,Female,295000,West Bengal,ST,Teacher,6000000020,citizen20@example.in,2026-02-02
+CIT00000021,Gopal Krishnan,55,Male,640000,Tamil Nadu,General,Shopkeeper,7000000021,citizen21@example.in,2026-11-24
+CIT00000022,Ritu Deshmukh,48,Female,410000,Maharashtra,OBC,Self-employed,8000000022,citizen22@example.in,2026-02-23
+CIT00000023,Mohan Lal,70,Male,305000,Himachal Pradesh,General,Farmer,9000000023,citizen23@example.in,2026-08-28
+CIT00000024,Shreya Kulkarni,18,Female,150000,Maharashtra,SC,Student,6000000024,citizen24@example.in,2026-01-09
+CIT00000025,Naveen Bhat,60,Male,395000,Karnataka,ST,Worker,7000000025,citizen25@example.in,2025-12-13

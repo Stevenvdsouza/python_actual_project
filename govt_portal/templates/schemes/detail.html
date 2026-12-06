@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ scheme.name }} | Government Services Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1 class="h2 mb-1">{{ scheme.name }}</h1><p class="text-secondary mb-0">{{ scheme.scheme_id }} · {{ scheme.department }}</p></div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" href="{{ url_for('scheme_edit', scheme_id=scheme.scheme_id) }}">Edit scheme</a>
+        <form method="post" action="{{ url_for('scheme_delete', scheme_id=scheme.scheme_id) }}" onsubmit="return confirm('Delete this scheme?')"><button class="btn btn-outline-danger" type="submit">Delete</button></form>
+    </div>
+</div>
+<div class="card shadow-sm mb-4"><div class="card-body">
+    <p>{{ scheme.description }}</p>
+    <p><strong>Benefits:</strong> {{ scheme.benefits }}</p>
+    <p><strong>Deadline:</strong> {{ scheme.deadline }}</p>
+    <p><strong>Status:</strong> {{ 'Active' if scheme.active else 'Inactive' }}</p>
+</div></div>
+<div class="card shadow-sm"><div class="card-header bg-white"><h2 class="h5 mb-0">Eligibility criteria</h2></div>
+    <div class="card-body">
+        {% if scheme.criteria %}
+            <dl class="row mb-0">{% for key, value in scheme.criteria.items() %}<dt class="col-sm-4">{{ key.replace('_', ' ')|title }}</dt><dd class="col-sm-8">{{ value|join(', ') if value is iterable and value is not string else value }}</dd>{% endfor %}</dl>
+        {% else %}<p class="text-secondary mb-0">No specific criteria are listed.</p>{% endif %}
+    </div>
+</div>
+{% endblock %}

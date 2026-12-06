@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ citizen.name }} | Government Services Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1 class="h2 mb-1">{{ citizen.name }}</h1><p class="text-secondary mb-0">{{ citizen.citizen_id }}</p></div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" href="{{ url_for('citizen_edit', citizen_id=citizen.citizen_id) }}">Edit</a>
+        <form method="post" action="{{ url_for('citizen_delete', citizen_id=citizen.citizen_id) }}" onsubmit="return confirm('Delete this citizen profile?')"><button class="btn btn-outline-danger" type="submit">Delete</button></form>
+    </div>
+</div>
+<div class="card shadow-sm mb-4"><div class="card-body">
+    <div class="row g-3">
+        <div class="col-md-3"><strong>Age</strong><div>{{ citizen.age }}</div></div>
+        <div class="col-md-3"><strong>Gender</strong><div>{{ citizen.gender }}</div></div>
+        <div class="col-md-3"><strong>Annual income</strong><div>INR {{ "%.2f"|format(citizen.annual_income) }}</div></div>
+        <div class="col-md-3"><strong>Category</strong><div>{{ citizen.category }}</div></div>
+        <div class="col-md-3"><strong>State</strong><div>{{ citizen.state }}</div></div>
+        <div class="col-md-3"><strong>Occupation</strong><div>{{ citizen.occupation }}</div></div>
+        <div class="col-md-3"><strong>Phone</strong><div>{{ citizen.phone }}</div></div>
+        <div class="col-md-3"><strong>Email</strong><div>{{ citizen.email }}</div></div>
+    </div>
+</div></div>
+<div class="row g-4">
+    <div class="col-lg-6"><div class="card shadow-sm h-100">
+        <div class="card-header bg-white"><h2 class="h5 mb-0">Applications</h2></div>
+        <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Reference</th><th>Scheme</th><th>Status</th></tr></thead><tbody>
+            {% for application in applications %}<tr><td>{{ application.reference }}</td><td>{{ scheme_names.get(application.scheme_id, application.scheme_id) }}</td><td>{{ application.status }}</td></tr>
+            {% else %}<tr><td colspan="3" class="text-secondary text-center">No applications.</td></tr>{% endfor %}
+        </tbody></table></div>
+    </div></div>
+    <div class="col-lg-6"><div class="card shadow-sm h-100">
+        <div class="card-header bg-white"><h2 class="h5 mb-0">Grievances</h2></div>
+        <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Reference</th><th>Department</th><th>Priority</th><th>Status</th></tr></thead><tbody>
+            {% for grievance in grievances %}<tr><td>{{ grievance.reference }}</td><td>{{ grievance.department }}</td><td>{{ grievance.priority }}</td><td>{{ grievance.status }}</td></tr>
+            {% else %}<tr><td colspan="4" class="text-secondary text-center">No grievances.</td></tr>{% endfor %}
+        </tbody></table></div>
+    </div></div>
+</div>
+{% endblock %}

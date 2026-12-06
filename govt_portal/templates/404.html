@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Page not found | Government Services Portal{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-5">Page not found</h1>
+    <p class="lead">{{ message }}</p>
+    <a class="btn btn-primary" href="{{ url_for('dashboard') }}">Return to dashboard</a>
+</div>
+{% endblock %}

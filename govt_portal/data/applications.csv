@@ -1,0 +1,41 @@
+reference,citizen_id,scheme_id,status,submitted_on,updated_on,remarks
+APP-2026-000001,CIT00000013,SCH001,Under Review,2026-05-24,2026-06-07,Sample application record; supporting documents are available for department review.
+APP-2026-000002,CIT00000009,SCH001,Approved,2026-04-17,2026-05-07,Sample application record; supporting documents are available for department review.
+APP-2026-000003,CIT00000024,SCH002,Submitted,2026-10-25,2026-11-13,Sample application record; supporting documents are available for department review.
+APP-2026-000004,CIT00000005,SCH002,Approved,2026-07-18,2026-08-07,Sample application record; supporting documents are available for department review.
+APP-2026-000005,CIT00000002,SCH002,Under Review,2026-09-18,2026-09-23,Sample application record; supporting documents are available for department review.
+APP-2026-000006,CIT00000025,SCH003,Approved,2026-04-11,2026-04-18,Sample application record; supporting documents are available for department review.
+APP-2026-000007,CIT00000009,SCH003,Under Review,2026-08-06,2026-09-01,Sample application record; supporting documents are available for department review.
+APP-2026-000008,CIT00000002,SCH003,Rejected,2026-09-06,2026-09-07,Sample application record; supporting documents are available for department review.
+APP-2026-000009,CIT00000008,SCH003,Submitted,2026-11-06,2026-12-01,Sample application record; supporting documents are available for department review.
+APP-2026-000010,CIT00000015,SCH004,Submitted,2026-10-13,2026-11-05,Sample application record; supporting documents are available for department review.
+APP-2026-000011,CIT00000013,SCH004,Rejected,2026-06-12,2026-06-29,Sample application record; supporting documents are available for department review.
+APP-2026-000012,CIT00000005,SCH004,Approved,2026-08-18,2026-09-04,Sample application record; supporting documents are available for department review.
+APP-2026-000013,CIT00000010,SCH004,Submitted,2026-05-06,2026-05-14,Sample application record; supporting documents are available for department review.
+APP-2026-000014,CIT00000003,SCH004,Submitted,2026-04-29,2026-05-22,Sample application record; supporting documents are available for department review.
+APP-2026-000015,CIT00000002,SCH005,Under Review,2026-08-31,2026-09-12,Sample application record; supporting documents are available for department review.
+APP-2026-000016,CIT00000006,SCH005,Under Review,2026-07-25,2026-08-06,Sample application record; supporting documents are available for department review.
+APP-2026-000017,CIT00000024,SCH005,Under Review,2026-04-23,2026-05-12,Sample application record; supporting documents are available for department review.
+APP-2026-000018,CIT00000004,SCH005,Approved,2026-12-01,2026-12-04,Sample application record; supporting documents are available for department review.
+APP-2026-000019,CIT00000003,SCH005,Submitted,2026-06-05,2026-06-21,Sample application record; supporting documents are available for department review.
+APP-2026-000020,CIT00000001,SCH005,Submitted,2026-08-12,2026-08-20,Sample application record; supporting documents are available for department review.
+APP-2026-000021,CIT00000010,SCH006,Submitted,2026-05-30,2026-06-15,Sample application record; supporting documents are available for department review.
+APP-2026-000022,CIT00000011,SCH006,Approved,2026-09-30,2026-10-24,Sample application record; supporting documents are available for department review.
+APP-2026-000023,CIT00000012,SCH006,Approved,2026-07-06,2026-07-11,Sample application record; supporting documents are available for department review.
+APP-2026-000024,CIT00000025,SCH006,Approved,2026-09-24,2026-10-10,Sample application record; supporting documents are available for department review.
+APP-2026-000025,CIT00000015,SCH006,Under Review,2026-11-25,2026-11-26,Sample application record; supporting documents are available for department review.
+APP-2026-000026,CIT00000009,SCH006,Approved,2026-11-19,2026-11-28,Sample application record; supporting documents are available for department review.
+APP-2026-000027,CIT00000013,SCH006,Under Review,2026-05-18,2026-06-13,Sample application record; supporting documents are available for department review.
+APP-2026-000028,CIT00000018,SCH007,Under Review,2026-07-12,2026-07-19,Sample application record; supporting documents are available for department review.
+APP-2026-000029,CIT00000002,SCH007,Submitted,2026-10-31,2026-11-01,Sample application record; supporting documents are available for department review.
+APP-2026-000030,CIT00000006,SCH007,Under Review,2026-11-12,2026-11-19,Sample application record; supporting documents are available for department review.
+APP-2026-000031,CIT00000008,SCH007,Approved,2026-10-19,2026-11-16,Sample application record; supporting documents are available for department review.
+APP-2026-000032,CIT00000016,SCH007,Approved,2026-07-31,2026-08-18,Sample application record; supporting documents are available for department review.
+APP-2026-000033,CIT00000020,SCH008,Approved,2026-06-24,2026-07-06,Sample application record; supporting documents are available for department review.
+APP-2026-000034,CIT00000006,SCH008,Approved,2026-10-06,2026-10-27,Sample application record; supporting documents are available for department review.
+APP-2026-000035,CIT00000010,SCH008,Approved,2026-12-07,2026-12-07,Sample application record; supporting documents are available for department review.
+APP-2026-000036,CIT00000014,SCH008,Approved,2026-08-24,2026-09-07,Sample application record; supporting documents are available for department review.
+APP-2026-000037,CIT00000004,SCH008,Approved,2026-06-18,2026-07-16,Sample application record; supporting documents are available for department review.
+APP-2026-000038,CIT00000025,SCH008,Approved,2026-09-12,2026-09-28,Sample application record; supporting documents are available for department review.
+APP-2026-000039,CIT00000019,SCH008,Under Review,2026-06-30,2026-07-14,Sample application record; supporting documents are available for department review.
+APP-2026-000040,CIT00000024,SCH008,Submitted,2026-05-12,2026-05-15,Sample application record; supporting documents are available for department review.

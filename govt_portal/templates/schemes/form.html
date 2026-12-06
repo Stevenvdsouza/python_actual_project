@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | Government Services Portal{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1 class="h2 mb-0">{{ title }}</h1></div><a class="btn btn-outline-secondary" href="{{ url_for('schemes_list') }}">Back to schemes</a></div>
+<form method="post" class="card shadow-sm"><div class="card-body">
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label required" for="scheme_id">Scheme ID</label>
+            <input class="form-control {% if errors.get('scheme_id') %}is-invalid{% endif %}" id="scheme_id" name="scheme_id" value="{{ values.get('scheme_id', '') }}" {% if is_edit %}readonly{% else %}required{% endif %}>
+            {% if errors.get('scheme_id') %}<div class="invalid-feedback">{{ errors.scheme_id }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label required" for="name">Scheme name</label>
+            <input class="form-control {% if errors.get('name') %}is-invalid{% endif %}" id="name" name="name" value="{{ values.get('name', '') }}" required>
+            {% if errors.get('name') %}<div class="invalid-feedback">{{ errors.name }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label required" for="department">Department</label>
+            <select class="form-select {% if errors.get('department') %}is-invalid{% endif %}" id="department" name="department" required>
+                <option value="">Select department</option>{% for department in departments %}<option value="{{ department }}" {% if values.get('department') == department %}selected{% endif %}>{{ department }}</option>{% endfor %}
+            </select>{% if errors.get('department') %}<div class="invalid-feedback">{{ errors.department }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label required" for="deadline">Deadline</label>
+            <input type="date" class="form-control {% if errors.get('deadline') %}is-invalid{% endif %}" id="deadline" name="deadline" value="{{ values.get('deadline', '') }}" required>
+            {% if errors.get('deadline') %}<div class="invalid-feedback">{{ errors.deadline }}</div>{% endif %}
+        </div>
+        <div class="col-12">
+            <label class="form-label required" for="description">Description</label>
+            <textarea class="form-control {% if errors.get('description') %}is-invalid{% endif %}" id="description" name="description" rows="3" required>{{ values.get('description', '') }}</textarea>
+            {% if errors.get('description') %}<div class="invalid-feedback">{{ errors.description }}</div>{% endif %}
+        </div>
+        <div class="col-12">
+            <label class="form-label required" for="benefits">Benefits</label>
+            <textarea class="form-control {% if errors.get('benefits') %}is-invalid{% endif %}" id="benefits" name="benefits" rows="2" required>{{ values.get('benefits', '') }}</textarea>
+            {% if errors.get('benefits') %}<div class="invalid-feedback">{{ errors.benefits }}</div>{% endif %}
+        </div>
+    </div>
+    <fieldset class="form-section mt-4">
+        <legend class="h5">Eligibility criteria</legend>
+        <p class="text-secondary small">Leave a field blank when the scheme has no restriction for it. Enter list values separated by commas.</p>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label" for="min_age">Minimum age</label>
+                <input type="number" min="0" class="form-control {% if errors.get('min_age') %}is-invalid{% endif %}" id="min_age" name="min_age" value="{{ values.get('criteria', {}).get('min_age', '') }}">
+                {% if errors.get('min_age') %}<div class="invalid-feedback">{{ errors.min_age }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="max_age">Maximum age</label>
+                <input type="number" min="0" class="form-control {% if errors.get('max_age') %}is-invalid{% endif %}" id="max_age" name="max_age" value="{{ values.get('criteria', {}).get('max_age', '') }}">
+                {% if errors.get('max_age') %}<div class="invalid-feedback">{{ errors.max_age }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="max_income">Maximum annual income</label>
+                <input type="number" min="0" step="0.01" class="form-control {% if errors.get('max_income') %}is-invalid{% endif %}" id="max_income" name="max_income" value="{{ values.get('criteria', {}).get('max_income', '') }}">
+                {% if errors.get('max_income') %}<div class="invalid-feedback">{{ errors.max_income }}</div>{% endif %}
+            </div>
+            {% for key, label in [('genders', 'Eligible genders'), ('states', 'Eligible states'), ('categories', 'Eligible categories'), ('occupations', 'Eligible occupations')] %}
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ key }}">{{ label }}</label>
+                    <input class="form-control {% if errors.get(key) %}is-invalid{% endif %}" id="{{ key }}" name="{{ key }}" value="{{ values.get('criteria', {}).get(key, '')|join(', ') if values.get('criteria', {}).get(key) is iterable and values.get('criteria', {}).get(key) is not string else values.get('criteria', {}).get(key, '') }}">
+                    {% if key == 'states' %}<div class="form-text">Use All for every state.</div>{% endif %}
+                    {% if errors.get(key) %}<div class="invalid-feedback">{{ errors[key] }}</div>{% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </fieldset>
+    <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="active" name="active" {% if values.get('active', True) %}checked{% endif %}>
+        <label class="form-check-label" for="active">Scheme is active</label>
+    </div>
+    <button class="btn btn-primary" type="submit">Save scheme</button>
+</div></form>
+{% endblock %}

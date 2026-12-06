@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Request error | Government Services Portal{% endblock %}
+{% block content %}
+<div class="alert alert-danger">
+    <h1 class="h4">Request could not be completed ({{ status_code }})</h1>
+    <p class="mb-0">{{ message }}</p>
+</div>
+<a class="btn btn-primary" href="{{ url_for('dashboard') }}">Return to dashboard</a>
+{% endblock %}

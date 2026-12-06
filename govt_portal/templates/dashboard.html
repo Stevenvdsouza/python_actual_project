@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Government Services Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="h2 mb-1">Dashboard</h1>
+        <p class="text-secondary mb-0">Overview of citizens, schemes, applications, and grievances.</p>
+    </div>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card stat-card shadow-sm"><div class="card-body"><div class="text-secondary">Citizens</div><div class="stat-value">{{ citizen_count }}</div></div></div></div>
+    <div class="col-md-4"><div class="card stat-card shadow-sm"><div class="card-body"><div class="text-secondary">Schemes</div><div class="stat-value">{{ scheme_count }}</div></div></div></div>
+    <div class="col-md-4"><div class="card stat-card shadow-sm"><div class="card-body"><div class="text-secondary">Open grievance queue</div><div class="stat-value">{{ queue_size }}</div></div></div></div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white"><h2 class="h5 mb-0">Applications by status</h2></div>
+            <ul class="list-group list-group-flush">
+                {% for status, count in application_counts.items() %}
+                    <li class="list-group-item d-flex justify-content-between"><span>{{ status }}</span><strong>{{ count }}</strong></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white"><h2 class="h5 mb-0">Grievances by status</h2></div>
+            <ul class="list-group list-group-flush">
+                {% for status, count in grievance_counts.items() %}
+                    <li class="list-group-item d-flex justify-content-between"><span>{{ status }}</span><strong>{{ count }}</strong></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white"><h2 class="h5 mb-0">Latest announcements</h2></div>
+            <div class="card-body">
+                {% if announcements %}
+                    <ul class="mb-0">
+                        {% for announcement in announcements %}<li class="mb-2">{{ announcement }}</li>{% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-secondary mb-0">No announcements are available yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

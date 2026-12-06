@@ -1,0 +1,421 @@
+"""Flask web application for citizen and scheme management."""
+
+from __future__ import annotations
+
+import os
+import threading
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+from flask import (
+    Flask,
+    abort,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
+
+from .applications import ApplicationService
+from .exceptions import GovPortalError
+from .grievances import GrievanceManager
+from .models import Citizen, Scheme
+from .storage import TextLog, create_repositories, seed_sample_data
+from .validators import (
+    validate_citizen_id,
+    validate_email,
+    validate_name,
+    validate_phone,
+)
+
+
+DEPARTMENTS = (
+    "Health",
+    "Education",
+    "Water Supply",
+    "Electricity",
+    "Transport",
+    "Social Welfare",
+)
+CATEGORIES = ("General", "OBC", "SC", "ST")
+GENDERS = ("Female", "Male", "Other")
+
+
+def _form_value(form: Any, key: str, default: str = "") -> str:
+    """Return a trimmed form value."""
+    return form.get(key, default).strip()
+
+
+def _parse_citizen_form(
+    form: Any, citizen_id: str | None = None
+) -> tuple[dict[str, Any], dict[str, str]]:
+    """Validate citizen form values and return model fields and field errors."""
+    values = {
+        "citizen_id": citizen_id or _form_value(form, "citizen_id"),
+        "name": _form_value(form, "name"),
+        "age": _form_value(form, "age"),
+        "gender": _form_value(form, "gender"),
+        "annual_income": _form_value(form, "annual_income"),
+        "state": _form_value(form, "state"),
+        "category": _form_value(form, "category"),
+        "occupation": _form_value(form, "occupation"),
+        "phone": _form_value(form, "phone"),
+        "email": _form_value(form, "email"),
+    }
+    errors: dict[str, str] = {}
+    if not validate_citizen_id(values["citizen_id"]):
+        errors["citizen_id"] = "Use CIT followed by exactly eight digits."
+    if not validate_name(values["name"]):
+        errors["name"] = "Enter a name using letters and common punctuation."
+    if not validate_phone(values["phone"]):
+        errors["phone"] = "Enter a 10-digit Indian mobile number starting 6-9."
+    if not validate_email(values["email"]):
+        errors["email"] = "Enter a valid email address."
+    for field in ("gender", "state", "category", "occupation"):
+        if not values[field]:
+            errors[field] = "This field is required."
+    if values["category"] and values["category"] not in CATEGORIES:
+        errors["category"] = "Choose General, OBC, SC, or ST."
+    try:
+        values["age"] = int(values["age"])
+        if not 0 <= values["age"] <= 120:
+            errors["age"] = "Age must be between 0 and 120."
+    except ValueError:
+        errors["age"] = "Enter a whole number for age."
+    try:
+        values["annual_income"] = float(values["annual_income"])
+        if values["annual_income"] < 0:
+            errors["annual_income"] = "Income cannot be negative."
+    except ValueError:
+        errors["annual_income"] = "Enter a valid annual income."
+    return values, errors
+
+
+def _criteria_text(criteria: dict[str, Any], key: str) -> str:
+    """Format list-valued scheme criteria for form fields."""
+    value = criteria.get(key, [])
+    if isinstance(value, str):
+        return value
+    return ", ".join(str(item) for item in value)
+
+
+def _parse_scheme_form(form: Any) -> tuple[dict[str, Any], dict[str, str]]:
+    """Validate a scheme form and build its criteria dictionary."""
+    values: dict[str, Any] = {
+        "scheme_id": _form_value(form, "scheme_id"),
+        "name": _form_value(form, "name"),
+        "department": _form_value(form, "department"),
+        "description": _form_value(form, "description"),
+        "benefits": _form_value(form, "benefits"),
+        "deadline": _form_value(form, "deadline"),
+        "active": form.get("active") == "on",
+    }
+    errors: dict[str, str] = {}
+    for field in ("scheme_id", "name", "department", "description", "benefits"):
+        if not values[field]:
+            errors[field] = "This field is required."
+    if values["department"] and values["department"] not in DEPARTMENTS:
+        errors["department"] = "Choose a listed department."
+    try:
+        date.fromisoformat(values["deadline"])
+    except ValueError:
+        errors["deadline"] = "Enter a valid date."
+
+    criteria: dict[str, Any] = {}
+    for field, converter in (("min_age", int), ("max_age", int), ("max_income", float)):
+        raw_value = _form_value(form, field)
+        if not raw_value:
+            continue
+        try:
+            numeric_value = converter(raw_value)
+            if numeric_value < 0:
+                errors[field] = "This value cannot be negative."
+            else:
+                criteria[field] = numeric_value
+        except ValueError:
+            errors[field] = "Enter a valid number."
+
+    if (
+        "min_age" in criteria
+        and "max_age" in criteria
+        and criteria["min_age"] > criteria["max_age"]
+    ):
+        errors["max_age"] = "Maximum age must be at least the minimum age."
+
+    for field in ("genders", "states", "categories", "occupations"):
+        raw_value = _form_value(form, field)
+        if not raw_value:
+            continue
+        if field == "states" and raw_value.casefold() == "all":
+            criteria[field] = "All"
+        else:
+            criteria[field] = [
+                item.strip() for item in raw_value.split(",") if item.strip()
+            ]
+    return {**values, "criteria": criteria}, errors
+
+
+def create_app(data_dir: str | Path | None = None) -> Flask:
+    """Create and configure the Government Scheme and Grievance portal."""
+    package_dir = Path(__file__).parent
+    directory = Path(data_dir) if data_dir is not None else package_dir / "data"
+    directory.mkdir(parents=True, exist_ok=True)
+    seed_sample_data(directory)
+
+    app = Flask(__name__, template_folder="templates", static_folder="static")
+    app.secret_key = os.environ.get("GOV_PORTAL_SECRET_KEY") or os.urandom(32)
+    app.config["DATA_DIR"] = directory
+
+    repositories = create_repositories(directory)
+    log = TextLog(directory / "activity_log.txt")
+    application_service = ApplicationService(
+        repositories.citizens,
+        repositories.schemes,
+        repositories.applications,
+        log,
+    )
+    grievance_manager = GrievanceManager(
+        repositories.grievances,
+        repositories.citizens,
+        log,
+    )
+    app.extensions["govt_portal"] = {
+        "repositories": repositories,
+        "lock": repositories.lock,
+        "application_service": application_service,
+        "grievance_manager": grievance_manager,
+        "log": log,
+    }
+
+    @app.errorhandler(GovPortalError)
+    def handle_portal_error(error: GovPortalError):
+        flash(str(error), "danger")
+        return render_template(
+            "error.html", status_code=400, message=str(error)
+        ), 400
+
+    @app.errorhandler(ValueError)
+    def handle_value_error(error: ValueError):
+        message = str(error) or "The submitted value is invalid."
+        flash(message, "danger")
+        return render_template(
+            "error.html", status_code=400, message=message
+        ), 400
+
+    @app.errorhandler(OSError)
+    def handle_os_error(error: OSError):
+        message = (
+            "A data file could not be accessed. Close it if it is open in another "
+            "program, then try again."
+        )
+        flash(message, "danger")
+        return render_template(
+            "error.html", status_code=500, message=message
+        ), 500
+
+    @app.errorhandler(404)
+    def handle_not_found(error: Exception):
+        return render_template(
+            "404.html",
+            status_code=404,
+            message="The page or record you requested could not be found.",
+        ), 404
+
+    @app.errorhandler(500)
+    def handle_internal_error(error: Exception):
+        message = "An unexpected error occurred. Please try again."
+        flash(message, "danger")
+        return render_template(
+            "500.html", status_code=500, message=message
+        ), 500
+
+    @app.get("/")
+    def dashboard():
+        with repositories.lock:
+            citizens = repositories.citizens.list()
+            schemes = repositories.schemes.list()
+            applications = repositories.applications.list()
+            grievances = repositories.grievances.list()
+            application_counts = {
+                status: sum(item.status == status for item in applications)
+                for status in ("Submitted", "Under Review", "Approved", "Rejected")
+            }
+            grievance_counts = {
+                status: sum(item.status == status for item in grievances)
+                for status in ("Open", "In Progress", "Resolved", "Closed")
+            }
+            queue_size = sum(grievance_manager.queue_counts().values())
+            announcement_path = directory / "announcements.txt"
+            announcements = (
+                announcement_path.read_text(encoding="utf-8").splitlines()[-5:][::-1]
+                if announcement_path.exists()
+                else []
+            )
+        return render_template(
+            "dashboard.html",
+            citizen_count=len(citizens),
+            scheme_count=len(schemes),
+            application_counts=application_counts,
+            grievance_counts=grievance_counts,
+            queue_size=queue_size,
+            announcements=announcements,
+        )
+
+    @app.get("/citizens")
+    def citizens_list():
+        with repositories.lock:
+            citizens = repositories.citizens.list()
+        return render_template("citizens/list.html", citizens=citizens)
+
+    @app.route("/citizens/new", methods=["GET", "POST"])
+    def citizen_register():
+        errors: dict[str, str] = {}
+        values: dict[str, Any] = {}
+        if request.method == "POST":
+            values, errors = _parse_citizen_form(request.form)
+            if not errors:
+                with repositories.lock:
+                    repositories.citizens.add(Citizen(**values))
+                flash("Citizen profile registered.", "success")
+                return redirect(url_for("citizen_profile", citizen_id=values["citizen_id"]))
+        return render_template(
+            "citizens/form.html",
+            title="Register citizen",
+            values=values,
+            errors=errors,
+            categories=CATEGORIES,
+            genders=GENDERS,
+            is_edit=False,
+        )
+
+    @app.get("/citizens/<citizen_id>")
+    def citizen_profile(citizen_id: str):
+        with repositories.lock:
+            citizen = repositories.citizens.get(citizen_id)
+            applications = [
+                item
+                for item in repositories.applications.list()
+                if item.citizen_id == citizen_id
+            ]
+            grievances = [
+                item
+                for item in repositories.grievances.list()
+                if item.citizen_id == citizen_id
+            ]
+            scheme_names = {
+                scheme.scheme_id: scheme.name
+                for scheme in repositories.schemes.list()
+            }
+        return render_template(
+            "citizens/profile.html",
+            citizen=citizen,
+            applications=applications,
+            grievances=grievances,
+            scheme_names=scheme_names,
+        )
+
+    @app.route("/citizens/<citizen_id>/edit", methods=["GET", "POST"])
+    def citizen_edit(citizen_id: str):
+        with repositories.lock:
+            citizen = repositories.citizens.get(citizen_id)
+        errors: dict[str, str] = {}
+        values: dict[str, Any] = vars(citizen).copy()
+        if request.method == "POST":
+            values, errors = _parse_citizen_form(request.form, citizen_id)
+            if not errors:
+                with repositories.lock:
+                    repositories.citizens.update(citizen_id, **values)
+                flash("Citizen profile updated.", "success")
+                return redirect(url_for("citizen_profile", citizen_id=citizen_id))
+        return render_template(
+            "citizens/form.html",
+            title="Edit citizen",
+            values=values,
+            errors=errors,
+            categories=CATEGORIES,
+            genders=GENDERS,
+            is_edit=True,
+        )
+
+    @app.post("/citizens/<citizen_id>/delete")
+    def citizen_delete(citizen_id: str):
+        with repositories.lock:
+            repositories.citizens.delete(citizen_id)
+        flash("Citizen profile deleted.", "success")
+        return redirect(url_for("citizens_list"))
+
+    @app.get("/schemes")
+    def schemes_list():
+        with repositories.lock:
+            schemes = repositories.schemes.list()
+        return render_template("schemes/list.html", schemes=schemes)
+
+    @app.get("/schemes/<scheme_id>")
+    def scheme_detail(scheme_id: str):
+        with repositories.lock:
+            scheme = repositories.schemes.get(scheme_id)
+        return render_template("schemes/detail.html", scheme=scheme)
+
+    @app.route("/schemes/new", methods=["GET", "POST"])
+    def scheme_add():
+        errors: dict[str, str] = {}
+        values: dict[str, Any] = {"active": True, "criteria": {}}
+        if request.method == "POST":
+            values, errors = _parse_scheme_form(request.form)
+            if not errors:
+                with repositories.lock:
+                    repositories.schemes.add(Scheme(**values))
+                flash("Scheme added.", "success")
+                return redirect(url_for("schemes_list"))
+        return render_template(
+            "schemes/form.html",
+            title="Add scheme",
+            values=values,
+            errors=errors,
+            departments=DEPARTMENTS,
+            is_edit=False,
+        )
+
+    @app.route("/schemes/<scheme_id>/edit", methods=["GET", "POST"])
+    def scheme_edit(scheme_id: str):
+        with repositories.lock:
+            scheme = repositories.schemes.get(scheme_id)
+        values: dict[str, Any] = vars(scheme).copy()
+        errors: dict[str, str] = {}
+        if request.method == "POST":
+            values, errors = _parse_scheme_form(request.form)
+            values["scheme_id"] = scheme_id
+            if not errors:
+                with repositories.lock:
+                    repositories.schemes.update(scheme_id, **values)
+                flash("Scheme updated.", "success")
+                return redirect(url_for("scheme_detail", scheme_id=scheme_id))
+        return render_template(
+            "schemes/form.html",
+            title="Edit scheme",
+            values=values,
+            errors=errors,
+            departments=DEPARTMENTS,
+            is_edit=True,
+        )
+
+    @app.post("/schemes/<scheme_id>/delete")
+    def scheme_delete(scheme_id: str):
+        with repositories.lock:
+            repositories.schemes.delete(scheme_id)
+        flash("Scheme deleted.", "success")
+        return redirect(url_for("schemes_list"))
+
+    return app
+
+
+def main() -> None:
+    """Run the development server with the configured single-threaded mode."""
+    app = create_app()
+    app.run(host="127.0.0.1", port=5000, threaded=False, use_reloader=False)
+
+
+if __name__ == "__main__":
+    main()

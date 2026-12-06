@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Citizens | Government Services Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1 class="h2 mb-1">Citizens</h1><p class="text-secondary mb-0">Registered citizen profiles</p></div>
+    <a class="btn btn-primary" href="{{ url_for('citizen_register') }}">Register citizen</a>
+</div>
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>Citizen ID</th><th>Name</th><th>Age</th><th>State</th><th>Category</th><th>Phone</th><th></th></tr></thead>
+            <tbody>
+                {% for citizen in citizens %}
+                    <tr>
+                        <td>{{ citizen.citizen_id }}</td>
+                        <td>{{ citizen.name }}</td>
+                        <td>{{ citizen.age }}</td>
+                        <td>{{ citizen.state }}</td>
+                        <td>{{ citizen.category }}</td>
+                        <td>{{ citizen.phone }}</td>
+                        <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('citizen_profile', citizen_id=citizen.citizen_id) }}">View</a></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7" class="text-center text-secondary py-4">No citizen profiles found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
