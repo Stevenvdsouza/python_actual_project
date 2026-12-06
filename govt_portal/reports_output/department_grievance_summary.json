@@ -1,0 +1,62 @@
+[
+  {
+    "department":"Education",
+    "total":7,
+    "open":0,
+    "in_progress":4,
+    "resolved":0,
+    "closed":3,
+    "average_resolution_days":5.6666666667,
+    "top_category":"Eligibility"
+  },
+  {
+    "department":"Electricity",
+    "total":7,
+    "open":0,
+    "in_progress":3,
+    "resolved":0,
+    "closed":4,
+    "average_resolution_days":7.25,
+    "top_category":"Billing"
+  },
+  {
+    "department":"Health",
+    "total":7,
+    "open":4,
+    "in_progress":0,
+    "resolved":3,
+    "closed":0,
+    "average_resolution_days":6.6666666667,
+    "top_category":"Service Delay"
+  },
+  {
+    "department":"Social Welfare",
+    "total":6,
+    "open":0,
+    "in_progress":3,
+    "resolved":0,
+    "closed":3,
+    "average_resolution_days":6.6666666667,
+    "top_category":"Billing"
+  },
+  {
+    "department":"Transport",
+    "total":6,
+    "open":3,
+    "in_progress":0,
+    "resolved":3,
+    "closed":0,
+    "average_resolution_days":8.0,
+    "top_category":"Quality"
+  },
+  {
+    "department":"Water Supply",
+    "total":7,
+    "open":3,
+    "in_progress":0,
+    "resolved":4,
+    "closed":0,
+    "average_resolution_days":6.25,
+    "top_category":"Quality"
+  }
+]

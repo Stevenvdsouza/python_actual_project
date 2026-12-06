@@ -1,0 +1,35 @@
+[
+  {
+    "scheme_id": "SCHEME-HEALTH-01",
+    "name": "National Family Health Support Scheme",
+    "description": "Assistance for eligible families seeking essential preventive and primary healthcare.",
+    "benefits": "Annual health support allowance and access to participating public clinics.",
+    "eligibility": [
+      "Applicant must be an Indian resident",
+      "Annual household income must not exceed INR 300000",
+      "At least one family member must be aged 60 or above"
+    ]
+  },
+  {
+    "scheme_id": "SCHEME-EDU-02",
+    "name": "Merit and Means Student Scholarship",
+    "description": "Scholarship support for students enrolled in recognized secondary or higher education.",
+    "benefits": "Tuition assistance of up to INR 25000 per academic year.",
+    "eligibility": [
+      "Applicant must be enrolled in a recognized institution",
+      "Annual family income must not exceed INR 500000",
+      "Applicant must have passed the previous examination"
+    ]
+  },
+  {
+    "scheme_id": "SCHEME-WATER-03",
+    "name": "Rural Household Water Connection Programme",
+    "description": "Support for rural households that do not yet have a reliable drinking water connection.",
+    "benefits": "Subsidized household connection and water-quality testing.",
+    "eligibility": [
+      "Household must be located in a notified rural area",
+      "Applicant must not have an existing functional household tap",
+      "One application is permitted per household"
+    ]
+  }
+]

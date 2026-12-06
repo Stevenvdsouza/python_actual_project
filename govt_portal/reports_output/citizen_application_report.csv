@@ -1,0 +1,41 @@
+citizen_id,citizen,scheme_id,scheme,reference,status,submitted_on,updated_on
+CIT00000013,Karthik Rao,SCH001,Health Access Grant,APP-2026-000001,Under Review,2026-05-24,2026-06-07
+CIT00000009,Suresh Patil,SCH001,Health Access Grant,APP-2026-000002,Approved,2026-04-17,2026-05-07
+CIT00000024,Shreya Kulkarni,SCH002,School Support Award,APP-2026-000003,Submitted,2026-10-25,2026-11-13
+CIT00000005,Imran Khan,SCH002,School Support Award,APP-2026-000004,Approved,2026-07-18,2026-08-07
+CIT00000002,Aditi Iyer,SCH002,School Support Award,APP-2026-000005,Under Review,2026-09-18,2026-09-23
+CIT00000025,Naveen Bhat,SCH003,Rural Water Connection,APP-2026-000006,Approved,2026-04-11,2026-04-18
+CIT00000009,Suresh Patil,SCH003,Rural Water Connection,APP-2026-000007,Under Review,2026-08-06,2026-09-01
+CIT00000002,Aditi Iyer,SCH003,Rural Water Connection,APP-2026-000008,Rejected,2026-09-06,2026-09-07
+CIT00000008,Meera Joshi,SCH003,Rural Water Connection,APP-2026-000009,Submitted,2026-11-06,2026-12-01
+CIT00000015,Vijay Kumar,SCH004,Household Power Relief,APP-2026-000010,Submitted,2026-10-13,2026-11-05
+CIT00000013,Karthik Rao,SCH004,Household Power Relief,APP-2026-000011,Rejected,2026-06-12,2026-06-29
+CIT00000005,Imran Khan,SCH004,Household Power Relief,APP-2026-000012,Approved,2026-08-18,2026-09-04
+CIT00000010,Lakshmi Devi,SCH004,Household Power Relief,APP-2026-000013,Submitted,2026-05-06,2026-05-14
+CIT00000003,Rohan Mehta,SCH004,Household Power Relief,APP-2026-000014,Submitted,2026-04-29,2026-05-22
+CIT00000002,Aditi Iyer,SCH005,Student Travel Pass,APP-2026-000015,Under Review,2026-08-31,2026-09-12
+CIT00000006,Kavya Reddy,SCH005,Student Travel Pass,APP-2026-000016,Under Review,2026-07-25,2026-08-06
+CIT00000024,Shreya Kulkarni,SCH005,Student Travel Pass,APP-2026-000017,Under Review,2026-04-23,2026-05-12
+CIT00000004,Priya Nair,SCH005,Student Travel Pass,APP-2026-000018,Approved,2026-12-01,2026-12-04
+CIT00000003,Rohan Mehta,SCH005,Student Travel Pass,APP-2026-000019,Submitted,2026-06-05,2026-06-21
+CIT00000001,Aarav Sharma,SCH005,Student Travel Pass,APP-2026-000020,Submitted,2026-08-12,2026-08-20
+CIT00000010,Lakshmi Devi,SCH006,Senior Mobility Aid,APP-2026-000021,Submitted,2026-05-30,2026-06-15
+CIT00000011,Abdul Rahman,SCH006,Senior Mobility Aid,APP-2026-000022,Approved,2026-09-30,2026-10-24
+CIT00000012,Sunita Verma,SCH006,Senior Mobility Aid,APP-2026-000023,Approved,2026-07-06,2026-07-11
+CIT00000025,Naveen Bhat,SCH006,Senior Mobility Aid,APP-2026-000024,Approved,2026-09-24,2026-10-10
+CIT00000015,Vijay Kumar,SCH006,Senior Mobility Aid,APP-2026-000025,Under Review,2026-11-25,2026-11-26
+CIT00000009,Suresh Patil,SCH006,Senior Mobility Aid,APP-2026-000026,Approved,2026-11-19,2026-11-28
+CIT00000013,Karthik Rao,SCH006,Senior Mobility Aid,APP-2026-000027,Under Review,2026-05-18,2026-06-13
+CIT00000018,Farah Ali,SCH007,Women Enterprise Fund,APP-2026-000028,Under Review,2026-07-12,2026-07-19
+CIT00000002,Aditi Iyer,SCH007,Women Enterprise Fund,APP-2026-000029,Submitted,2026-10-31,2026-11-01
+CIT00000006,Kavya Reddy,SCH007,Women Enterprise Fund,APP-2026-000030,Under Review,2026-11-12,2026-11-19
+CIT00000008,Meera Joshi,SCH007,Women Enterprise Fund,APP-2026-000031,Approved,2026-10-19,2026-11-16
+CIT00000016,Nisha Gupta,SCH007,Women Enterprise Fund,APP-2026-000032,Approved,2026-07-31,2026-08-18
+CIT00000020,Ananya Bose,SCH008,Scheduled Community Scholarship,APP-2026-000033,Approved,2026-06-24,2026-07-06
+CIT00000006,Kavya Reddy,SCH008,Scheduled Community Scholarship,APP-2026-000034,Approved,2026-10-06,2026-10-27
+CIT00000010,Lakshmi Devi,SCH008,Scheduled Community Scholarship,APP-2026-000035,Approved,2026-12-07,2026-12-07
+CIT00000014,Pooja Das,SCH008,Scheduled Community Scholarship,APP-2026-000036,Approved,2026-08-24,2026-09-07
+CIT00000004,Priya Nair,SCH008,Scheduled Community Scholarship,APP-2026-000037,Approved,2026-06-18,2026-07-16
+CIT00000025,Naveen Bhat,SCH008,Scheduled Community Scholarship,APP-2026-000038,Approved,2026-09-12,2026-09-28
+CIT00000019,Manish Choudhary,SCH008,Scheduled Community Scholarship,APP-2026-000039,Under Review,2026-06-30,2026-07-14
+CIT00000024,Shreya Kulkarni,SCH008,Scheduled Community Scholarship,APP-2026-000040,Submitted,2026-05-12,2026-05-15

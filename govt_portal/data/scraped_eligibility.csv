@@ -1,0 +1,4 @@
+scheme_id,scheme_name,eligibility
+SCHEME-HEALTH-01,National Family Health Support Scheme,Applicant must be an Indian resident | Annual household income must not exceed INR 300000 | At least one family member must be aged 60 or above
+SCHEME-EDU-02,Merit and Means Student Scholarship,Applicant must be enrolled in a recognized institution | Annual family income must not exceed INR 500000 | Applicant must have passed the previous examination
+SCHEME-WATER-03,Rural Household Water Connection Programme,Household must be located in a notified rural area | Applicant must not have an existing functional household tap | One application is permitted per household
