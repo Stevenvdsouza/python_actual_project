@@ -19,7 +19,16 @@ from flask import (
 )
 
 from .applications import ApplicationService
-from .exceptions import GovPortalError
+from .eligibility import check_eligibility
+from .exceptions import (
+    DuplicateRecordError,
+    GovPortalError,
+    InvalidStatusTransitionError,
+    NotEligibleError,
+    RecordNotFoundError,
+    SchemeClosedError,
+    ValidationError,
+)
 from .grievances import GrievanceManager
 from .models import Citizen, Scheme
 from .storage import TextLog, create_repositories, seed_sample_data
@@ -28,6 +37,7 @@ from .validators import (
     validate_email,
     validate_name,
     validate_phone,
+    validate_application_ref,
 )
 
 
@@ -407,6 +417,151 @@ def create_app(data_dir: str | Path | None = None) -> Flask:
             repositories.schemes.delete(scheme_id)
         flash("Scheme deleted.", "success")
         return redirect(url_for("schemes_list"))
+
+    @app.get("/eligibility")
+    def eligibility_check():
+        citizen_id = request.args.get("citizen_id", "").strip()
+        with repositories.lock:
+            citizens = repositories.citizens.list()
+            schemes = repositories.schemes.list()
+            selected_citizen = None
+            results = []
+            if citizen_id:
+                try:
+                    selected_citizen = repositories.citizens.get(citizen_id)
+                    results = [
+                        (scheme, check_eligibility(selected_citizen, scheme))
+                        for scheme in schemes
+                    ]
+                except RecordNotFoundError as error:
+                    flash(str(error), "danger")
+        return render_template(
+            "eligibility.html",
+            citizens=citizens,
+            selected_citizen=selected_citizen,
+            selected_citizen_id=citizen_id,
+            results=results,
+        )
+
+    @app.route("/apply", methods=["GET", "POST"])
+    def apply_for_scheme():
+        with repositories.lock:
+            citizens = repositories.citizens.list()
+            schemes = repositories.schemes.list()
+        selected_citizen_id = request.values.get("citizen_id", "").strip()
+        selected_scheme_id = request.values.get("scheme_id", "").strip()
+
+        if request.method == "POST":
+            if not selected_citizen_id or not selected_scheme_id:
+                flash("Choose both a citizen and a scheme.", "danger")
+            else:
+                try:
+                    with repositories.lock:
+                        application = application_service.apply(
+                            selected_citizen_id, selected_scheme_id
+                        )
+                    flash(
+                        f"Application submitted successfully. Reference: "
+                        f"{application.reference}",
+                        "success",
+                    )
+                    return redirect(
+                        url_for(
+                            "application_detail",
+                            reference=application.reference,
+                        )
+                    )
+                except NotEligibleError as error:
+                    flash(str(error), "danger")
+                except SchemeClosedError as error:
+                    flash(str(error), "warning")
+                except DuplicateRecordError as error:
+                    flash(str(error), "warning")
+                except RecordNotFoundError as error:
+                    flash(str(error), "danger")
+
+        return render_template(
+            "apply.html",
+            citizens=citizens,
+            schemes=schemes,
+            selected_citizen_id=selected_citizen_id,
+            selected_scheme_id=selected_scheme_id,
+        )
+
+    @app.get("/applications")
+    def applications_list():
+        status_filter = request.args.get("status", "").strip()
+        scheme_filter = request.args.get("scheme_id", "").strip()
+        reference_query = request.args.get("reference", "").strip()
+        reference_error = ""
+        reference_match = None
+        if reference_query:
+            if not validate_application_ref(reference_query):
+                reference_error = (
+                    "Application reference must match APP-YYYY-NNNNNN."
+                )
+            else:
+                try:
+                    reference_match = application_service.get_by_reference(
+                        reference_query
+                    )
+                except RecordNotFoundError:
+                    reference_error = (
+                        f"No application was found for {reference_query}."
+                    )
+
+        with repositories.lock:
+            applications = repositories.applications.list()
+            schemes = repositories.schemes.list()
+            scheme_names = {scheme.scheme_id: scheme.name for scheme in schemes}
+            if status_filter:
+                applications = [
+                    item for item in applications if item.status == status_filter
+                ]
+            if scheme_filter:
+                applications = [
+                    item for item in applications if item.scheme_id == scheme_filter
+                ]
+        return render_template(
+            "applications/list.html",
+            applications=applications,
+            schemes=schemes,
+            scheme_names=scheme_names,
+            statuses=("Submitted", "Under Review", "Approved", "Rejected"),
+            status_filter=status_filter,
+            scheme_filter=scheme_filter,
+            reference_query=reference_query,
+            reference_error=reference_error,
+            reference_match=reference_match,
+        )
+
+    @app.get("/applications/<reference>")
+    def application_detail(reference: str):
+        if not validate_application_ref(reference):
+            flash("Application reference must match APP-YYYY-NNNNNN.", "danger")
+            return redirect(url_for("applications_list"))
+        with repositories.lock:
+            application = application_service.get_by_reference(reference)
+            citizen = repositories.citizens.get(application.citizen_id)
+            scheme = repositories.schemes.get(application.scheme_id)
+        return render_template(
+            "applications/detail.html",
+            application=application,
+            citizen=citizen,
+            scheme=scheme,
+        )
+
+    @app.post("/applications/<reference>/status")
+    def application_status_update(reference: str):
+        new_status = request.form.get("status", "").strip()
+        remarks = request.form.get("remarks", "").strip()
+        try:
+            with repositories.lock:
+                application_service.update_status(reference, new_status, remarks)
+            flash(f"Application status updated to {new_status}.", "success")
+        except (InvalidStatusTransitionError, ValidationError, RecordNotFoundError) as error:
+            flash(str(error), "danger")
+        return redirect(url_for("application_detail", reference=reference))
 
     return app
 

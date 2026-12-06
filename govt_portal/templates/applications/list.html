@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Applications | Government Services Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1 class="h2 mb-1">Applications</h1><p class="text-secondary mb-0">Search and filter scheme applications.</p></div>
+    <a class="btn btn-primary" href="{{ url_for('apply_for_scheme') }}">New application</a>
+</div>
+<form method="get" class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label" for="reference">Application reference</label>
+                <input class="form-control {% if reference_error %}is-invalid{% endif %}" id="reference" name="reference" value="{{ reference_query }}" placeholder="APP-YYYY-NNNNNN">
+                {% if reference_error %}<div class="invalid-feedback">{{ reference_error }}</div>{% endif %}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="status">Status</label>
+                <select class="form-select" id="status" name="status"><option value="">All statuses</option>{% for status in statuses %}<option value="{{ status }}" {% if status_filter == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="scheme_id">Scheme</label>
+                <select class="form-select" id="scheme_id" name="scheme_id"><option value="">All schemes</option>{% for scheme in schemes %}<option value="{{ scheme.scheme_id }}" {% if scheme_filter == scheme.scheme_id %}selected{% endif %}>{{ scheme.name }}</option>{% endfor %}</select>
+            </div>
+            <div class="col-md-2 d-grid"><button class="btn btn-outline-primary" type="submit">Search / filter</button></div>
+        </div>
+        {% if reference_match %}
+            <div class="alert alert-info mt-3 mb-0">Application found: <a href="{{ url_for('application_detail', reference=reference_match.reference) }}">{{ reference_match.reference }} — {{ reference_match.status }}</a></div>
+        {% endif %}
+    </div>
+</form>
+<div class="card shadow-sm"><div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light"><tr><th>Reference</th><th>Citizen ID</th><th>Scheme</th><th>Status</th><th>Submitted</th><th></th></tr></thead>
+        <tbody>
+            {% for application in applications %}
+                <tr><td>{{ application.reference }}</td><td><a href="{{ url_for('citizen_profile', citizen_id=application.citizen_id) }}">{{ application.citizen_id }}</a></td><td>{{ scheme_names.get(application.scheme_id, application.scheme_id) }}</td><td>{{ application.status }}</td><td>{{ application.submitted_on }}</td><td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('application_detail', reference=application.reference) }}">Details</a></td></tr>
+            {% else %}
+                <tr><td colspan="6" class="text-center text-secondary py-4">No applications match these filters.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div></div>
+{% endblock %}

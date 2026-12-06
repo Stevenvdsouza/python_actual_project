@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Eligibility checker | Government Services Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1 class="h2 mb-1">Scheme eligibility checker</h1><p class="text-secondary mb-0">Review every scheme's conditions for a citizen.</p></div>
+</div>
+<form class="card shadow-sm mb-4" method="get">
+    <div class="card-body">
+        <label class="form-label" for="citizen_id">Choose a citizen</label>
+        <div class="input-group">
+            <select class="form-select" id="citizen_id" name="citizen_id" required>
+                <option value="">Select citizen</option>
+                {% for citizen in citizens %}
+                    <option value="{{ citizen.citizen_id }}" {% if selected_citizen_id == citizen.citizen_id %}selected{% endif %}>{{ citizen.name }} ({{ citizen.citizen_id }})</option>
+                {% endfor %}
+            </select>
+            <button class="btn btn-primary" type="submit">Check schemes</button>
+        </div>
+    </div>
+</form>
+{% if selected_citizen %}
+    <h2 class="h4 mb-3">Results for {{ selected_citizen.name }}</h2>
+    <div class="row g-3">
+        {% for scheme, result in results %}
+            <div class="col-lg-6">
+                <section class="card shadow-sm h-100">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center gap-2">
+                        <a href="{{ url_for('scheme_detail', scheme_id=scheme.scheme_id) }}">{{ scheme.name }}</a>
+                        <span class="badge text-bg-{{ 'success' if result.eligible else 'danger' }}">{{ 'Eligible' if result.eligible else 'Not eligible' }}</span>
+                    </div>
+                    <div class="card-body">
+                        {% if result.passed %}
+                            <h3 class="h6 text-success">Passed conditions</h3>
+                            <ul>{% for condition in result.passed %}<li>{{ condition }}</li>{% endfor %}</ul>
+                        {% endif %}
+                        {% if result.failed %}
+                            <h3 class="h6 text-danger">Conditions not met</h3>
+                            <ul class="mb-0">{% for condition in result.failed %}<li>{{ condition }}</li>{% endfor %}</ul>
+                        {% endif %}
+                        {% if not result.passed and not result.failed %}
+                            <p class="text-secondary mb-0">No specific eligibility criteria are listed.</p>
+                        {% endif %}
+                    </div>
+                </section>
+            </div>
+        {% else %}
+            <div class="col-12"><p class="text-secondary">No schemes are available.</p></div>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}

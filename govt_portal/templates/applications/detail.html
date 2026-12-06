@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ application.reference }} | Government Services Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1 class="h2 mb-1">Application {{ application.reference }}</h1><p class="text-secondary mb-0">{{ scheme.name }}</p></div>
+    <a class="btn btn-outline-secondary" href="{{ url_for('applications_list') }}">Back to applications</a>
+</div>
+<div class="card shadow-sm mb-4"><div class="card-body">
+    <div class="row g-3">
+        <div class="col-md-6"><strong>Citizen</strong><div><a href="{{ url_for('citizen_profile', citizen_id=citizen.citizen_id) }}">{{ citizen.name }} ({{ citizen.citizen_id }})</a></div></div>
+        <div class="col-md-6"><strong>Scheme</strong><div><a href="{{ url_for('scheme_detail', scheme_id=scheme.scheme_id) }}">{{ scheme.name }}</a></div></div>
+        <div class="col-md-4"><strong>Status</strong><div><span class="badge text-bg-primary">{{ application.status }}</span></div></div>
+        <div class="col-md-4"><strong>Submitted</strong><div>{{ application.submitted_on }}</div></div>
+        <div class="col-md-4"><strong>Last updated</strong><div>{{ application.updated_on }}</div></div>
+        <div class="col-12"><strong>Remarks</strong><div>{{ application.remarks or 'No remarks.' }}</div></div>
+    </div>
+</div></div>
+{% if application.status in ['Submitted', 'Under Review'] %}
+    <div class="card shadow-sm">
+        <div class="card-header bg-white"><h2 class="h5 mb-0">Update application status</h2></div>
+        <div class="card-body">
+            <form method="post" action="{{ url_for('application_status_update', reference=application.reference) }}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label" for="status">Move to</label>
+                        <select class="form-select" id="status" name="status" required>
+                            {% if application.status == 'Submitted' %}
+                                <option value="Under Review">Under Review</option>
+                            {% else %}
+                                <option value="Approved">Approved</option>
+                                <option value="Rejected">Rejected</option>
+                            {% endif %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="remarks">Remarks</label>
+                        <input class="form-control" id="remarks" name="remarks" value="{{ application.remarks }}">
+                    </div>
+                    <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit">Update status</button></div>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

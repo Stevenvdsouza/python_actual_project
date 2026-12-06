@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Apply for a scheme | Government Services Portal{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1 class="h2 mb-1">Apply for a scheme</h1><p class="text-secondary mb-0">Select a citizen and an active scheme to submit an application.</p></div>
+</div>
+<form method="post" class="card shadow-sm">
+    <div class="card-body">
+        <div class="mb-3">
+            <label class="form-label" for="citizen_id">Citizen</label>
+            <select class="form-select" id="citizen_id" name="citizen_id" required>
+                <option value="">Select citizen</option>
+                {% for citizen in citizens %}
+                    <option value="{{ citizen.citizen_id }}" {% if selected_citizen_id == citizen.citizen_id %}selected{% endif %}>{{ citizen.name }} ({{ citizen.citizen_id }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="scheme_id">Scheme</label>
+            <select class="form-select" id="scheme_id" name="scheme_id" required>
+                <option value="">Select scheme</option>
+                {% for scheme in schemes %}
+                    <option value="{{ scheme.scheme_id }}" {% if selected_scheme_id == scheme.scheme_id %}selected{% endif %}>{{ scheme.name }} — {{ scheme.department }}{% if not scheme.active %} (Inactive){% endif %}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button class="btn btn-primary" type="submit">Submit application</button>
+    </div>
+</form>
+{% endblock %}
