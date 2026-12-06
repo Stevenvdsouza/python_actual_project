@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import json
 import os
+import random
 import tempfile
 import threading
 from dataclasses import asdict, dataclass, fields, is_dataclass, replace
@@ -18,6 +19,7 @@ from .exceptions import (
     StorageError,
     ValidationError,
 )
+from .eligibility import check_eligibility
 from .models import Application, Citizen, Grievance, Scheme
 
 
@@ -328,26 +330,54 @@ def create_repositories(data_dir: str | Path) -> RepositorySet:
 
 
 def _seed_records() -> tuple[list[Citizen], list[Scheme], list[Application], list[Grievance]]:
+    """Create realistic, repeatable sample records for development and tests."""
+    rng = random.Random(42)
     today = date.today()
+    citizen_profiles = [
+        ("Aarav Sharma", 24, "Male", 250_000, "Delhi", "General", "Student"),
+        ("Aditi Iyer", 21, "Female", 320_000, "Tamil Nadu", "OBC", "Student"),
+        ("Rohan Mehta", 28, "Male", 420_000, "Maharashtra", "SC", "Student"),
+        ("Priya Nair", 19, "Female", 180_000, "Kerala", "ST", "Student"),
+        ("Imran Khan", 25, "Male", 280_000, "Karnataka", "OBC", "Student"),
+        ("Kavya Reddy", 22, "Female", 400_000, "Telangana", "SC", "Student"),
+        ("Arjun Singh", 34, "Male", 550_000, "Punjab", "General", "Farmer"),
+        ("Meera Joshi", 41, "Female", 310_000, "Maharashtra", "OBC", "Teacher"),
+        ("Suresh Patil", 63, "Male", 220_000, "Maharashtra", "SC", "Farmer"),
+        ("Lakshmi Devi", 68, "Female", 190_000, "Karnataka", "ST", "Homemaker"),
+        ("Abdul Rahman", 72, "Male", 280_000, "Kerala", "OBC", "Retired"),
+        ("Sunita Verma", 61, "Female", 350_000, "Uttar Pradesh", "General", "Farmer"),
+        ("Karthik Rao", 66, "Male", 480_000, "Telangana", "SC", "Retired"),
+        ("Pooja Das", 59, "Female", 210_000, "Assam", "ST", "Weaver"),
+        ("Vijay Kumar", 75, "Male", 175_000, "Bihar", "OBC", "Retired"),
+        ("Nisha Gupta", 44, "Female", 720_000, "Delhi", "General", "Self-employed"),
+        ("Deepak Yadav", 37, "Male", 850_000, "Uttar Pradesh", "OBC", "Driver"),
+        ("Farah Ali", 32, "Female", 510_000, "West Bengal", "General", "Nurse"),
+        ("Manish Choudhary", 29, "Male", 390_000, "Rajasthan", "SC", "Farmer"),
+        ("Ananya Bose", 27, "Female", 295_000, "West Bengal", "ST", "Teacher"),
+        ("Gopal Krishnan", 55, "Male", 640_000, "Tamil Nadu", "General", "Shopkeeper"),
+        ("Ritu Deshmukh", 48, "Female", 410_000, "Maharashtra", "OBC", "Self-employed"),
+        ("Mohan Lal", 70, "Male", 305_000, "Himachal Pradesh", "General", "Farmer"),
+        ("Shreya Kulkarni", 18, "Female", 150_000, "Maharashtra", "SC", "Student"),
+        ("Naveen Bhat", 60, "Male", 395_000, "Karnataka", "ST", "Worker"),
+    ]
     citizens = [
         Citizen(
             citizen_id=f"CIT{number:08d}",
-            name=f"Citizen {number:02d}",
-            age=18 + (number * 3) % 60,
-            gender=("Female", "Male", "Other")[number % 3],
-            annual_income=150_000 + (number * 37_000) % 900_000,
-            state=("Maharashtra", "Karnataka", "Tamil Nadu", "Delhi", "Assam")[
-                number % 5
-            ],
-            category=("General", "OBC", "SC", "ST")[number % 4],
-            occupation=("Farmer", "Teacher", "Worker", "Student", "Self-employed")[
-                number % 5
-            ],
+            name=name,
+            age=age,
+            gender=gender,
+            annual_income=income,
+            state=state,
+            category=category,
+            occupation=occupation,
             phone=f"{6 + number % 4}{number:09d}",
             email=f"citizen{number:02d}@example.in",
-            registered_on=(today - timedelta(days=number * 9)).isoformat(),
+            registered_on=(
+                today - timedelta(days=rng.randint(0, 365))
+            ).isoformat(),
         )
-        for number in range(1, 26)
+        for number, (name, age, gender, income, state, category, occupation)
+        in enumerate(citizen_profiles, start=1)
     ]
     departments = [
         "Health",
@@ -369,53 +399,110 @@ def _seed_records() -> tuple[list[Citizen], list[Scheme], list[Application], lis
             criteria=criteria,
         )
         for number, name, department, benefits, criteria in [
-            (1, "Health Access Grant", "Health", "Medical expense assistance", {"min_age": 18}),
-            (2, "School Support Award", "Education", "Education cost support", {"max_age": 25, "max_income": 500000}),
-            (3, "Rural Water Connection", "Water Supply", "Subsidized household connection", {"state": "Maharashtra"}),
-            (4, "Household Power Relief", "Electricity", "Electricity bill subsidy", {"max_income": 350000}),
-            (5, "Student Travel Pass", "Transport", "Reduced public transport fares", {"max_age": 30, "occupation": "Student"}),
+            (1, "Health Access Grant", "Health", "Medical expense assistance", {"min_age": 18, "max_income": 800000}),
+            (2, "School Support Award", "Education", "Education cost support", {"max_age": 35, "max_income": 600000}),
+            (3, "Rural Water Connection", "Water Supply", "Subsidized household connection", {"states": ["Maharashtra", "Karnataka", "Assam"]}),
+            (4, "Household Power Relief", "Electricity", "Electricity bill subsidy", {"max_income": 450000}),
+            (5, "Student Travel Pass", "Transport", "Reduced public transport fares", {"max_age": 30, "occupations": ["Student"]}),
             (6, "Senior Mobility Aid", "Social Welfare", "Mobility and care assistance", {"min_age": 60}),
-            (7, "Women Enterprise Fund", "Social Welfare", "Small business start-up grant", {"gender": "Female"}),
-            (8, "Scheduled Community Scholarship", "Education", "Scholarship for eligible students", {"category": ["SC", "ST"]}),
+            (7, "Women Enterprise Fund", "Social Welfare", "Small business start-up grant", {"genders": ["Female"], "min_age": 21}),
+            (8, "Scheduled Community Scholarship", "Education", "Scholarship for eligible students", {"categories": ["SC", "ST"]}),
         ]
     ]
-    applications = [
-        Application(
-            reference=f"APP-{today.year}-{number:06d}",
-            citizen_id=citizens[(number - 1) % len(citizens)].citizen_id,
-            scheme_id=schemes[(number - 1) % len(schemes)].scheme_id,
-            status=("Submitted", "Under Review", "Approved", "Rejected")[
-                (number - 1) % 4
-            ],
-            submitted_on=(
-                today - timedelta(days=((number - 1) * 240) // 39)
-            ).isoformat(),
-            updated_on=(
-                today - timedelta(days=((number - 1) * 240) // 39)
-            ).isoformat(),
-            remarks="Sample application record.",
+    applications: list[Application] = []
+    application_counts = [2, 3, 4, 5, 6, 7, 5, 8]
+    approval_counts = [1, 1, 1, 1, 1, 4, 2, 6]
+    rejected_counts = [0, 0, 1, 1, 0, 0, 0, 0]
+    day_offsets = [round(index * 240 / 39) for index in range(40)]
+    rng.shuffle(day_offsets)
+    application_number = 0
+
+    for scheme_index, scheme in enumerate(schemes):
+        total = application_counts[scheme_index]
+        approved_count = approval_counts[scheme_index]
+        rejected_count = rejected_counts[scheme_index]
+        statuses = (
+            ["Approved"] * approved_count
+            + ["Rejected"] * rejected_count
+            + rng.choices(
+                ["Submitted", "Under Review"],
+                k=total - approved_count - rejected_count,
+            )
         )
-        for number in range(1, 41)
-    ]
+        rng.shuffle(statuses)
+
+        eligible_citizens = [
+            citizen
+            for citizen in citizens
+            if check_eligibility(citizen, scheme).eligible
+        ]
+        if len(eligible_citizens) < total:
+            raise ValueError(
+                f"Seed data needs at least {total} eligible citizens for "
+                f"scheme {scheme.scheme_id}."
+            )
+        selected_citizens = rng.sample(eligible_citizens, total)
+        ineligible_rejections = rejected_counts[scheme_index]
+        if ineligible_rejections:
+            ineligible_citizens = [
+                citizen
+                for citizen in citizens
+                if not check_eligibility(citizen, scheme).eligible
+            ]
+            rejected_positions = [
+                index for index, status in enumerate(statuses) if status == "Rejected"
+            ]
+            for position in rejected_positions[:ineligible_rejections]:
+                selected_citizens[position] = rng.choice(ineligible_citizens)
+
+        for citizen, status in zip(selected_citizens, statuses):
+            days_ago = day_offsets[application_number]
+            submitted_date = today - timedelta(days=days_ago)
+            updated_date = submitted_date + timedelta(
+                days=rng.randint(0, min(30, days_ago))
+            )
+            application_number += 1
+            applications.append(
+                Application(
+                    reference=f"APP-{today.year}-{application_number:06d}",
+                    citizen_id=citizen.citizen_id,
+                    scheme_id=scheme.scheme_id,
+                    status=status,
+                    submitted_on=submitted_date.isoformat(),
+                    updated_on=updated_date.isoformat(),
+                    remarks=(
+                        "Sample application record; supporting documents "
+                        "are available for department review."
+                    ),
+                )
+            )
+
     grievances = []
     for number in range(1, 41):
-        created = today - timedelta(days=((number - 1) * 240) // 39)
+        created = today - timedelta(days=round((number - 1) * 240 / 39))
         status = ("Open", "In Progress", "Resolved", "Closed")[(number - 1) % 4]
+        resolution_days = rng.randint(2, 14)
         resolved_at = (
-            (created + timedelta(days=2 + number % 12)).isoformat()
+            min(today, created + timedelta(days=resolution_days)).isoformat()
             if status in {"Resolved", "Closed"}
             else None
         )
+        citizen = citizens[(number - 1) % len(citizens)]
+        category = ("Service Delay", "Eligibility", "Quality", "Billing")[
+            (number - 1) % 4
+        ]
+        department = departments[(number - 1) % len(departments)]
         grievances.append(
             Grievance(
                 reference=f"GRV-{today.year}-{number:06d}",
-                citizen_id=citizens[(number - 1) % len(citizens)].citizen_id,
-                department=departments[(number - 1) % len(departments)],
-                category=("Service Delay", "Eligibility", "Quality", "Billing")[
-                    (number - 1) % 4
-                ],
-                description=f"Sample grievance {number} for review.",
-                priority=("Critical", "High", "Medium", "Low")[(number - 1) % 4],
+                citizen_id=citizen.citizen_id,
+                department=department,
+                category=category,
+                description=(
+                    f"{citizen.name} reported a {category.lower()} issue "
+                    f"related to {department.lower()} services."
+                ),
+                priority=rng.choice(["Critical", "High", "Medium", "Low"]),
                 status=status,
                 created_at=created.isoformat(),
                 resolved_at=resolved_at,

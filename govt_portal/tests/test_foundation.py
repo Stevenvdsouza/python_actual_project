@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from govt_portal.eligibility import check_eligibility
 from govt_portal.exceptions import DuplicateRecordError
 from govt_portal.models import Application, Citizen, Grievance, Scheme
 from govt_portal.storage import (
@@ -125,6 +126,8 @@ def test_repositories_round_trip_crud_and_generate_references(tmp_path: Path):
 
 def test_seed_data_has_expected_sizes_and_is_idempotent(tmp_path: Path):
     seed_sample_data(tmp_path)
+    citizens_before = CitizenRepository(tmp_path / "citizens.csv").list()
+    applications_before = ApplicationRepository(tmp_path / "applications.csv").list()
     seed_sample_data(tmp_path)
 
     citizens = CitizenRepository(tmp_path / "citizens.csv").list()
@@ -135,6 +138,8 @@ def test_seed_data_has_expected_sizes_and_is_idempotent(tmp_path: Path):
     assert len(schemes) == 8
     assert len(applications) == 40
     assert len(grievances) == 40
+    assert citizens == citizens_before
+    assert applications == applications_before
     assert {item.status for item in applications} == {
         "Submitted",
         "Under Review",
@@ -154,6 +159,68 @@ def test_seed_data_has_expected_sizes_and_is_idempotent(tmp_path: Path):
         for item in grievances
         if item.status in {"Resolved", "Closed"}
     )
+
+    assert len({citizen.name for citizen in citizens}) == 25
+    assert all(18 <= citizen.age <= 75 for citizen in citizens)
+    assert len({citizen.state for citizen in citizens}) >= 10
+    assert {citizen.category for citizen in citizens} == {
+        "General",
+        "OBC",
+        "SC",
+        "ST",
+    }
+    assert len({citizen.occupation for citizen in citizens}) >= 8
+    assert max(citizen.annual_income for citizen in citizens) > 800_000
+    assert min(citizen.annual_income for citizen in citizens) < 200_000
+
+    schemes_by_id = {scheme.scheme_id: scheme for scheme in schemes}
+    applications_per_scheme: dict[str, list[Application]] = {}
+    for application in applications:
+        applications_per_scheme.setdefault(application.scheme_id, []).append(
+            application
+        )
+    approval_rates = {
+        scheme_id: sum(item.status == "Approved" for item in scheme_applications)
+        / len(scheme_applications)
+        for scheme_id, scheme_applications in applications_per_scheme.items()
+    }
+    assert len(approval_rates) == 8
+    assert len(set(approval_rates.values())) == 8
+
+    citizen_by_id = {citizen.citizen_id: citizen for citizen in citizens}
+    ineligible_applications = [
+        application
+        for application in applications
+        if not check_eligibility(
+            citizen_by_id[application.citizen_id],
+            schemes_by_id[application.scheme_id],
+        ).eligible
+    ]
+    assert len(ineligible_applications) == 2
+    assert all(item.status == "Rejected" for item in ineligible_applications)
+
+    submitted_dates = [item.submitted_on for item in applications]
+    assert (max(submitted_dates) > min(submitted_dates))
+    from datetime import date
+
+    assert (
+        date.fromisoformat(max(submitted_dates))
+        - date.fromisoformat(min(submitted_dates))
+    ).days == 240
+
+
+def test_seeded_data_is_repeatable_across_directories(tmp_path: Path):
+    first_dir = tmp_path / "first"
+    second_dir = tmp_path / "second"
+    seed_sample_data(first_dir)
+    seed_sample_data(second_dir)
+
+    assert CitizenRepository(first_dir / "citizens.csv").list() == CitizenRepository(
+        second_dir / "citizens.csv"
+    ).list()
+    assert ApplicationRepository(
+        first_dir / "applications.csv"
+    ).list() == ApplicationRepository(second_dir / "applications.csv").list()
 
 
 def test_seed_data_preserves_nonempty_files_and_fills_empty_ones(tmp_path: Path):
